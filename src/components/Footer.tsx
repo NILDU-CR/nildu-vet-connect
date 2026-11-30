@@ -27,9 +27,6 @@ const Footer = () => {
         <div>
           {/* Mismo alto que el logo de la barra en pantallas medianas y grandes (40 px). */}
           <img src={wordmarkWhite} alt="Nildu" width={241} height={84} className="h-10 w-auto" />
-          <a href="mailto:info@nildu.com" className="mt-4 block text-sm text-white/80 hover:text-white">
-            info@nildu.com
-          </a>
           {/* Lo legal junto y soporte al lado de Privacidad, en el mismo orden que el pie del portal. */}
           <nav aria-label={t.nav} className="mt-4 flex gap-5 text-sm text-white/80">
             <a href="/terminos" className="hover:text-white">
@@ -43,15 +40,21 @@ const Footer = () => {
             </a>
           </nav>
         </div>
-        <ul className="flex gap-5 text-white/80">
-          {enlaces.map(({ href, label, Icon }) => (
-            <li key={href}>
-              <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${t.en} ${label}`} title={label} className="block hover:text-white">
-                <Icon className="h-5 w-5" />
-              </a>
-            </li>
-          ))}
-        </ul>
+        {/* Las formas de contacto juntas: las redes y, debajo, el correo (alineado a la derecha desde md). */}
+        <div className="flex flex-col gap-4 md:items-end">
+          <ul className="flex gap-5 text-white/80">
+            {enlaces.map(({ href, label, Icon }) => (
+              <li key={href}>
+                <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${t.en} ${label}`} title={label} className="block hover:text-white">
+                  <Icon className="h-5 w-5" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <a href="mailto:info@nildu.com" className="text-sm text-white/80 hover:text-white">
+            info@nildu.com
+          </a>
+        </div>
       </div>
       <div className="border-t border-white/10">
         <p className="mx-auto max-w-page px-4 py-6 text-xs text-white/60 sm:px-6">© {new Date().getFullYear()} Nildu</p>
