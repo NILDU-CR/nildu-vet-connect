@@ -8,7 +8,7 @@ const tarjeta = "block rounded-lg border border-line bg-white p-6 hover:border-n
 
 const textos = {
   es: {
-    titulo: "Ayuda",
+    titulo: "Soporte",
     texto: "¿Tienes una duda o algo no funciona como esperabas? Escribe al equipo de Nildu por el canal que prefieras.",
     waTexto: "Hola, necesito ayuda con Nildu.",
     correo: "Correo",
@@ -16,7 +16,7 @@ const textos = {
     entrarTexto: "Entra a tu veterinaria en nildu.app",
   },
   en: {
-    titulo: "Help",
+    titulo: "Support",
     texto: "Have a question or is something not working as expected? Write to the Nildu team on whichever channel you prefer.",
     waTexto: "Hi, I need help with Nildu.",
     correo: "Email",
@@ -25,7 +25,7 @@ const textos = {
   },
 };
 
-const Ayuda = () => {
+const Soporte = () => {
   const [lang] = useLang();
   const t = textos[lang];
 
@@ -63,4 +63,4 @@ const Ayuda = () => {
   );
 };
 
-export default Ayuda;
+export default Soporte;

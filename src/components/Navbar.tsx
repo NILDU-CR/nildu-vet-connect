@@ -1,5 +1,6 @@
 import { useState } from "react";
 import wordmark from "@/assets/brand/wordmark.png";
+import { paginaSoporte } from "@/lib/contact";
 import { useLang } from "@/lib/i18n";
 import { logoBarra, primaryButton } from "@/lib/styles";
 import { CloseIcon, MenuIcon } from "./Icons";
@@ -12,7 +13,7 @@ const textos = {
       { href: "#funciones", label: "Funciones" },
       { href: "#precios", label: "Precios" },
       { href: "#contacto", label: "Contacto" },
-      { href: "/ayuda", label: "Ayuda" },
+      { href: paginaSoporte.es, label: "Soporte" },
     ],
     entrar: "Iniciar sesión",
     demo: "Agenda una demo",
@@ -25,7 +26,7 @@ const textos = {
       { href: "#funciones", label: "Features" },
       { href: "#precios", label: "Pricing" },
       { href: "#contacto", label: "Contact" },
-      { href: "/ayuda", label: "Help" },
+      { href: paginaSoporte.en, label: "Support" },
     ],
     entrar: "Log in",
     demo: "Book a demo",

@@ -1,5 +1,5 @@
 import wordmarkWhite from "@/assets/brand/wordmark-white.png";
-import { whatsappUrl } from "@/lib/contact";
+import { paginaSoporte, whatsappUrl } from "@/lib/contact";
 import { useLang } from "@/lib/i18n";
 import { FacebookIcon, InstagramIcon, LinkedInIcon, WhatsAppIcon, XIcon } from "./Icons";
 
@@ -11,8 +11,8 @@ const redes = [
 ];
 
 const textos = {
-  es: { nav: "Enlaces del pie", ayuda: "Ayuda", terminos: "Términos", privacidad: "Privacidad", en: "Nildu en", waTexto: "Hola, quiero información sobre Nildu." },
-  en: { nav: "Footer links", ayuda: "Help", terminos: "Terms", privacidad: "Privacy", en: "Nildu on", waTexto: "Hi, I'd like information about Nildu." },
+  es: { nav: "Enlaces del pie", terminos: "Términos", privacidad: "Privacidad", soporte: "Soporte", en: "Nildu en", waTexto: "Hola, quiero información sobre Nildu." },
+  en: { nav: "Footer links", terminos: "Terms", privacidad: "Privacy", soporte: "Support", en: "Nildu on", waTexto: "Hi, I'd like information about Nildu." },
 };
 
 const Footer = () => {
@@ -30,15 +30,16 @@ const Footer = () => {
           <a href="mailto:info@nildu.com" className="mt-4 block text-sm text-white/80 hover:text-white">
             info@nildu.com
           </a>
+          {/* Lo legal junto y soporte al lado de Privacidad, en el mismo orden que el pie del portal. */}
           <nav aria-label={t.nav} className="mt-4 flex gap-5 text-sm text-white/80">
-            <a href="/ayuda" className="hover:text-white">
-              {t.ayuda}
-            </a>
             <a href="/terminos" className="hover:text-white">
               {t.terminos}
             </a>
             <a href="/privacidad" className="hover:text-white">
               {t.privacidad}
+            </a>
+            <a href={paginaSoporte[lang]} className="hover:text-white">
+              {t.soporte}
             </a>
           </nav>
         </div>

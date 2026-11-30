@@ -8,7 +8,7 @@ import LangToggle from "./LangToggle";
 
 type PageShellProps = { title: string; children: ReactNode };
 
-// Marco de las páginas sueltas (ayuda, términos, privacidad): encabezado mínimo, sin el menú de la landing.
+// Marco de las páginas sueltas (soporte, términos, privacidad): encabezado mínimo, sin el menú de la landing.
 const PageShell = ({ title, children }: PageShellProps) => {
   const [lang] = useLang();
 
