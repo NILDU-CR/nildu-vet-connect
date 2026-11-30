@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import Navbar from "@/components/Navbar";
 import HeroSection from "@/components/HeroSection";
 import PlatformsSection from "@/components/PlatformsSection";
@@ -13,6 +13,11 @@ import type { PlanElegido } from "@/lib/pricing";
 
 const titulos = { es: "Nildu · Software para veterinarias", en: "Nildu · Software for vets" };
 
+// Al recargar o al volver con Atrás, el navegador restaura el scroll cuando termina de cargar la página, y con la caché
+// llena eso pasa antes de que se arme el resto: ahí se arma todo junto, como antes, para que la página ya tenga su alto.
+const navegacion = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+const restauraScroll = navegacion?.type === "reload" || navegacion?.type === "back_forward";
+
 const Index = () => {
   const [lang] = useLang();
   // El plan que la persona arma en Precios viaja con su solicitud de demo.
@@ -22,19 +27,32 @@ const Index = () => {
     document.title = titulos[lang];
   }, [lang]);
 
+  // Primero se arman la barra, el hero (su imagen es el LCP) y el botón flotante de WhatsApp; el resto de la página,
+  // que queda fuera de la pantalla, se arma justo después en una transición, que React parte en tareas cortas. Así el
+  // hero se pinta sin esperar a toda la página y no queda una tarea larga en el hilo principal (en celular pasaba de
+  // 50 ms).
+  const [resto, setResto] = useState(restauraScroll);
+  useEffect(() => {
+    startTransition(() => setResto(true));
+  }, []);
+
   return (
     <>
       <Navbar />
       <main>
         <HeroSection />
-        <PlatformsSection />
-        <ModulesSection />
-        <PricingSection onElegir={setPlan} />
-        <FaqSection />
-        <ContactForm plan={plan} />
+        {resto && (
+          <>
+            <PlatformsSection />
+            <ModulesSection />
+            <PricingSection onElegir={setPlan} />
+            <FaqSection />
+            <ContactForm plan={plan} />
+          </>
+        )}
       </main>
-      <Footer />
-      <WhatsAppButton />
+      {resto && <Footer />}
+      <WhatsAppButton zonasListas={resto} />
     </>
   );
 };

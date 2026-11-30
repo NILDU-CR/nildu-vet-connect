@@ -10,12 +10,14 @@ const textos = {
 
 // Botón flotante en la esquina inferior derecha. En el celular tapaba el formulario y los montos de "Tu plan", así que
 // se esconde mientras se ven Contacto y el pie (que ya muestran el WhatsApp) y la tarjeta de precio (que tiene su botón).
-const WhatsAppButton = () => {
+// Esas zonas se arman después del hero (ver Index.tsx): zonasListas avisa cuándo ya existen para observarlas.
+const WhatsAppButton = ({ zonasListas }: { zonasListas: boolean }) => {
   const [lang] = useLang();
   const t = textos[lang];
   const [oculto, setOculto] = useState(false);
 
   useEffect(() => {
+    if (!zonasListas) return;
     const visibles = new Set<Element>();
     const io = new IntersectionObserver((entradas) => {
       for (const e of entradas) {
@@ -26,7 +28,7 @@ const WhatsAppButton = () => {
     });
     document.querySelectorAll("#contacto, footer, #tu-plan").forEach((zona) => io.observe(zona));
     return () => io.disconnect();
-  }, []);
+  }, [zonasListas]);
 
   return (
     <a

@@ -1,11 +1,15 @@
 import hero from "@/assets/screens/hero/hero.webp";
+import hero700 from "@/assets/screens/hero/hero-700.webp";
 import hero800 from "@/assets/screens/hero/hero-800.webp";
 import hero1040 from "@/assets/screens/hero/hero-1040.webp";
 import hero1200 from "@/assets/screens/hero/hero-1200.webp";
+import hero1400 from "@/assets/screens/hero/hero-1400.webp";
 import heroEn from "@/assets/screens/hero/hero-en.webp";
+import heroEn700 from "@/assets/screens/hero/hero-en-700.webp";
 import heroEn800 from "@/assets/screens/hero/hero-en-800.webp";
 import heroEn1040 from "@/assets/screens/hero/hero-en-1040.webp";
 import heroEn1200 from "@/assets/screens/hero/hero-en-1200.webp";
+import heroEn1400 from "@/assets/screens/hero/hero-en-1400.webp";
 import { HERO_BAJADA, HERO_SIZES, HERO_WIDTHS } from "@/lib/hero";
 import type { HeroLang, HeroWidth } from "@/lib/hero";
 import { useLang } from "@/lib/i18n";
@@ -14,8 +18,8 @@ import HeroTitle from "./HeroTitle";
 
 // Una versión por cada ancho de HERO_WIDTHS; el plugin hero-preload precarga la misma desde el HTML.
 const imagenes: Record<HeroLang, Record<HeroWidth, string>> = {
-  es: { 800: hero800, 1040: hero1040, 1200: hero1200, 1700: hero },
-  en: { 800: heroEn800, 1040: heroEn1040, 1200: heroEn1200, 1700: heroEn },
+  es: { 700: hero700, 800: hero800, 1040: hero1040, 1200: hero1200, 1400: hero1400, 1700: hero },
+  en: { 700: heroEn700, 800: heroEn800, 1040: heroEn1040, 1200: heroEn1200, 1400: heroEn1400, 1700: heroEn },
 };
 const srcSet = (lang: HeroLang) => HERO_WIDTHS.map((w) => `${imagenes[lang][w]} ${w}w`).join(", ");
 

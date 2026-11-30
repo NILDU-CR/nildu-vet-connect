@@ -23,8 +23,8 @@ def main(raw_dir: Path) -> None:
         target = out / f"{name}.webp"
         img.save(target, "WEBP", quality=82, method=6)
         print(f"{target.name}: {target.stat().st_size // 1024} KB")
-        # Versiones de 720 y 1080 para el srcset de la sección de módulos.
-        for width in (720, 1080):
+        # Versiones de 520, 640, 720, 900 y 1080 para el srcset de la sección de módulos (ANCHOS en ModulesSection.tsx).
+        for width in (520, 640, 720, 900, 1080):
             img.resize((width, round(img.height * width / img.width)), Image.LANCZOS).save(out / f"{name}-{width}.webp", "WEBP", quality=82, method=6)
 
 

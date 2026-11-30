@@ -48,19 +48,21 @@ def main() -> None:
         target = out_dir / dst
         img.save(target, "WEBP", quality=quality, method=6)
         print(f"{dst}: {img.width}x{img.height}, {target.stat().st_size // 1024} KB")
-        # Versiones de 720 y 1080 para el srcset de los módulos: en celular la captura se ve a ~550 px y en
-        # tabletas o pantallas densas a ~700-1000 px (SIZES en ModulesSection.tsx).
-        if out_dir != OUT:
-            for small_width in (720, 1080):
+        # Versiones de 520, 640, 720, 900 y 1080 para el srcset de los módulos: en escritorio la captura se ve a
+        # ~510 px (520 a 1x, 1080 a 2x) y en celular a ~550-1000 px según la densidad de pantalla (SIZES y ANCHOS en
+        # ModulesSection.tsx). La de Reportes es un recorte de 644 px y no lleva srcset.
+        if out_dir != OUT and img.width > 1080:
+            for small_width in (520, 640, 720, 900, 1080):
                 if img.width > small_width:
                     small = out_dir / dst.replace(".webp", f"-{small_width}.webp")
                     img.resize((small_width, round(img.height * small_width / img.width)), Image.LANCZOS).save(small, "WEBP", quality=quality, method=6)
 
-    # Versiones más angostas del hero para el srcset: los celulares no bajan la de 1700, y la de 1040 es la que
-    # se ve en escritorio. Los anchos tienen que ser los de HERO_WIDTHS en src/lib/hero.ts.
+    # Versiones más angostas del hero para el srcset: los celulares no bajan la de 1700, la de 1040 es la que
+    # se ve en escritorio a 1x y la de 1400 la del 125 % de Windows. Los anchos tienen que ser los de HERO_WIDTHS
+    # en src/lib/hero.ts.
     for name in ("hero", "hero-en"):
         hero = Image.open(OUT / f"{name}.webp")
-        for width in (800, 1040, 1200):
+        for width in (700, 800, 1040, 1200, 1400):
             target = OUT / f"{name}-{width}.webp"
             hero.resize((width, round(hero.height * width / hero.width)), Image.LANCZOS).save(target, "WEBP", quality=84, method=6)
             print(f"{target.name}: {target.stat().st_size // 1024} KB")

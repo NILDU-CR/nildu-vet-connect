@@ -5,7 +5,11 @@
 export type HeroLang = "es" | "en";
 
 // Anchos de las versiones en src/assets/screens/hero/. La de 1700 es la original (hero.webp, hero-en.webp).
-export const HERO_WIDTHS = [800, 1040, 1200, 1700] as const;
+// Chrome baja la más angosta que cubre el ancho en píxeles físicos (ancho CSS × devicePixelRatio): 1040 es la de
+// escritorio a 1x, 1400 la de escritorio al 125 % de Windows (1300 px; antes bajaba la de 1700) y 700 la de los
+// celulares de 360 a 375 px a 2x (656 a 686 px; antes, la de 800). En pantallas 2x de escritorio baja la de 1700,
+// que es la más grande que hay.
+export const HERO_WIDTHS = [700, 800, 1040, 1200, 1400, 1700] as const;
 export type HeroWidth = (typeof HERO_WIDTHS)[number];
 
 // Ancho con que se ve: tope de 1040 px; abajo, el ancho de la página menos el padding del contenedor
