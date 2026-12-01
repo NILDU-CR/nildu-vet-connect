@@ -43,9 +43,7 @@ const FaqSection = () => {
             <details key={q.p} className="group py-5">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-6 font-medium [&::-webkit-details-marker]:hidden">
                 {q.p}
-                <span aria-hidden="true" className="text-xl leading-none text-ink group-open:rotate-45">
-                  +
-                </span>
+                <span data-glifo="+" className="glifo text-xl leading-none text-ink group-open:rotate-45" />
               </summary>
               <p className="mt-3 max-w-2xl leading-relaxed text-ink">{q.r}</p>
             </details>

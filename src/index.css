@@ -73,18 +73,104 @@
     }
   }
 
-  body {
-    @apply bg-white font-sans text-navy antialiased;
+  /* La barra fija de la landing (64 px más el borde) tapaba lo que recibía el foco al navegar con Tab o Shift+Tab, y
+     el botón flotante de WhatsApp lo de abajo a la derecha (WCAG 2.4.11). El navegador deja lo enfocado, y el destino de
+     los enlaces #, a 5 rem de los bordes: debajo de la barra y por encima del botón. Esto reemplaza los scroll-mt-20 que
+     tenían las secciones y las pestañas de módulos, para que los dos márgenes no se sumen. Solo en la página con la barra
+     fija (data-barra-fija en Navbar.tsx): en las páginas sueltas la barra no es fija y el índice de los documentos
+     legales salta a su propio scroll-mt-6. */
+  html:has([data-barra-fija]) {
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: 5rem;
   }
 
+  /* El cuerpo nunca mide 0: en las páginas sueltas, que bajan su JS aparte, #root está vacío hasta que React las pinta,
+     y un body de alto 0 con contenido expuesto se leía como "contenido oculto expuesto". min-h-dvh, igual que el
+     "Próximamente", para no dejar en el celular un sobrante que se desplace bajo la barra del navegador. */
+  body {
+    @apply min-h-dvh bg-white font-sans text-navy antialiased;
+  }
+
+  /* Indicador de foco en dos tonos: el contorno morado de marca y, entre el elemento y el contorno, una banda blanca.
+     El morado contrasta con el blanco y el mist (12.5:1 y 11.6:1) y el blanco con el navy (14.2:1): se ve sobre los
+     tres fondos del sitio. Sobre blanco la banda no se nota y queda como antes. Los elementos con sombra propia de
+     Tailwind (shadow-*, ring-*) la reemplazan con la suya. */
   :focus-visible {
     outline: 2px solid #52067e;
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px #ffffff;
   }
 
   footer :focus-visible {
     outline-color: #ffffff;
+    box-shadow: none;
   }
+
+  /* El destino del enlace "Saltar al contenido" (tabindex="-1"): el contorno va por dentro, para que no lo recorten los
+     bordes de la ventana. */
+  #contenido:focus-visible {
+    outline-offset: -2px;
+    box-shadow: none;
+  }
+}
+
+/* "Saltar al contenido" (src/components/SaltarAlContenido.tsx): el primer elemento enfocable de cada página. Solo para
+   lectores de pantalla hasta que recibe el foco; entonces aparece sobre el logo, dentro de la barra. */
+.saltar {
+  @apply absolute left-4 top-3 z-50 rounded-md bg-navy px-4 py-2 text-sm font-medium text-white;
+}
+
+.saltar:not(:focus) {
+  @apply sr-only;
+}
+
+/* Glifos decorativos (la raya de las listas, el "+" de las preguntas, el "@" y la flecha de las tarjetas): van como
+   contenido generado, con texto alternativo vacío ("/ ''"), y no como texto con aria-hidden. Así no hay contenido
+   visible escondido de las tecnologías de apoyo, y se ven igual. El primer content es para navegadores sin texto
+   alternativo en content. */
+.glifo::before {
+  content: attr(data-glifo);
+  content: attr(data-glifo) / "";
+}
+
+/* Íconos de equipos de la sección multiplataforma: una máscara con la forma del ícono, pintada con el color del texto
+   (currentColor), en vez de un <svg aria-hidden> visible. Los SVG van como archivos (src/assets/icons) porque el CSP
+   de vercel.json no permite imágenes data: (img-src 'self'). */
+.icono {
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+}
+
+.icono-computadora {
+  mask-image: url("./assets/icons/computadora.svg");
+}
+
+.icono-tablet {
+  mask-image: url("./assets/icons/tablet.svg");
+}
+
+.icono-celular {
+  mask-image: url("./assets/icons/celular.svg");
+}
+
+/* Barra del marco de navegador de las capturas (src/components/BrowserFrame.tsx), toda decorativa y hecha con CSS: los
+   tres puntos son un círculo de 8 px y dos copias con box-shadow, a 14 y 28 px (8 px de punto y 6 de separación), y
+   la dirección va como contenido generado con texto alternativo vacío, a 42 px del primer punto (dos puntos más, 6 px
+   y el margen de 8 px). */
+.marco-barra::before {
+  content: "";
+  @apply size-2 shrink-0 rounded-full bg-line;
+  box-shadow:
+    0.875rem 0 0 var(--color-line),
+    1.75rem 0 0 var(--color-line);
+}
+
+.marco-barra::after {
+  content: attr(data-url);
+  content: attr(data-url) / "";
+  @apply ml-[2.625rem] truncate font-mono text-[11px] text-ink;
 }
 
 /* Colores de los tres puntos del logo, tomados de los píxeles de src/assets/brand/wordmark.png: el de la "i"

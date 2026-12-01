@@ -4,10 +4,12 @@ import Index from "./pages/Index";
 import ComingSoon from "./pages/ComingSoon";
 import { LangContext, guardarIdioma, idiomaInicial } from "./lib/i18n";
 import type { Lang } from "./lib/i18n";
+import { rutaEnIdioma } from "./lib/rutas";
 
 // Las páginas sueltas van en su propio archivo JS: la landing no las usa y así baja menos JS al cargar.
 // El "Próximamente" no, porque es lo que muestra nildu.com y no debe esperar una segunda descarga.
 const Soporte = lazy(() => import("./pages/Soporte"));
+const Accesibilidad = lazy(() => import("./pages/Accesibilidad"));
 const Terminos = lazy(() => import("./pages/Terminos"));
 const Privacidad = lazy(() => import("./pages/Privacidad"));
 
@@ -27,6 +29,9 @@ const paginas: Record<string, ComponentType> = {
   "/support": Soporte,
   "/ayuda": Soporte,
   "/help": Soporte,
+  // La declaración de accesibilidad, como Soporte, tiene una ruta por idioma y Vercel sirve las dos.
+  "/accesibilidad": Accesibilidad,
+  "/accessibility": Accesibilidad,
   "/terminos": Terminos,
   "/terms": Terminos,
   "/privacidad": Privacidad,
@@ -44,6 +49,13 @@ const App = () => {
   const cambiar = (l: Lang) => {
     setLang(l);
     guardarIdioma(l);
+    // La URL sigue al idioma elegido, para que recargar o compartir el enlace abra en ese idioma: en las páginas con
+    // una ruta por idioma, /support pasa a /soporte (y al revés), y un ?lang= que ya traía la URL se actualiza.
+    const url = new URL(location.href);
+    const ruta = rutaEnIdioma(url.pathname, l);
+    if (ruta) url.pathname = ruta;
+    if (url.searchParams.has("lang")) url.searchParams.set("lang", l);
+    if (url.href !== location.href) history.replaceState(history.state, "", url);
   };
 
   return (

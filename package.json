@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "node node_modules/typescript7/bin/tsc -p tsconfig.app.json --noEmit && node node_modules/typescript7/bin/tsc -p tsconfig.node.json --noEmit",
-    "test": "node --test src/lib/lead.test.ts src/lib/pricing.test.ts src/lib/countries.test.ts"
+    "test": "node --test src/lib/lead.test.ts src/lib/pricing.test.ts src/lib/countries.test.ts src/lib/rutas.test.ts src/lib/validacion.test.ts src/lib/avisos.test.ts"
   },
   "dependencies": {
     "react": "^19.3.1",

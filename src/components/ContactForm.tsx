@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { FormEvent, ReactNode } from "react";
+import type { ChangeEvent, FormEvent, ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { correoInfo, telefonoWhatsApp, whatsappUrl } from "@/lib/contact";
 import { countryOptions } from "@/lib/countries";
 import { useLang } from "@/lib/i18n";
@@ -7,18 +8,27 @@ import { submitLead } from "@/lib/lead";
 import type { LeadFields } from "@/lib/lead";
 import type { PlanElegido } from "@/lib/pricing";
 import { primaryButton } from "@/lib/styles";
+import { avisoDeCampo } from "@/lib/validacion";
+import type { AvisoCampo } from "@/lib/validacion";
+import { AvisoCorreo, AvisoPestana } from "./Avisos";
 import Captcha from "./Captcha";
 import { WhatsAppIcon } from "./Icons";
 import Puntos from "./Puntos";
 
 type Status = "idle" | "sending" | "ok" | "error" | "sin-captcha";
+type Campo = "nombre" | "apellido" | "correo" | "telefono" | "veterinaria" | "pais";
+type Errores = Partial<Record<Campo, AvisoCampo>>;
 
 // El país arranca en Costa Rica, el mercado principal; el valor es el nombre en español, como en countryOptions.
 const inicial: LeadFields = { nombre: "", apellido: "", correo: "", telefono: "", veterinaria: "", pais: "Costa Rica", botcheck: "", captcha: "" };
 const accessKey = import.meta.env.VITE_WEB3FORMS_KEY ?? "";
 
-const enlace = "font-medium text-brand underline underline-offset-2";
-const campoClase = "mt-1 w-full rounded-md border border-ink/70 bg-white px-3 py-2 text-navy focus:border-brand focus:outline-hidden focus:ring-1 focus:ring-brand";
+// py-0.5: el enlace mide al menos 24 px de alto (WCAG 2.5.8) sin mover el texto que lo rodea.
+const enlace = "py-0.5 font-medium text-brand underline underline-offset-2";
+// aria-invalid: el campo con error lleva el borde rojo, además del aviso debajo.
+const campoClase =
+  "mt-1 w-full rounded-md border border-ink/70 bg-white px-3 py-2 text-navy focus:border-brand focus:outline-hidden focus:ring-1 focus:ring-brand aria-invalid:border-red-700";
+const errorId = (campo: Campo) => `${campo}-error`;
 
 const textos = {
   es: {
@@ -107,17 +117,36 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
   const [lang] = useLang();
   const t = textos[lang];
 
-  // El navegador escribe sus avisos de validación en su propio idioma ("Please fill out this field"). Con
-  // setCustomValidity se muestran en el idioma de la página; el aviso se borra en cuanto la persona corrige el campo.
-  const validar = {
-    onInvalid: (e: FormEvent<HTMLInputElement | HTMLSelectElement>) => {
-      const el = e.currentTarget;
-      const { valueMissing, typeMismatch } = el.validity;
-      const aviso = valueMissing && el instanceof HTMLSelectElement ? t.aviso.pais : typeMismatch ? t.aviso.correo : t.aviso.vacio;
-      el.setCustomValidity(aviso);
-    },
-    onInput: (e: FormEvent<HTMLInputElement | HTMLSelectElement>) => e.currentTarget.setCustomValidity(""),
+  // Avisos de error junto a cada campo, en el idioma de la página (el formulario usa noValidate: el navegador no
+  // muestra los suyos). Al enviar se revisan todos y el foco va al primero con error; el lector de pantalla lee su
+  // etiqueta, "no válido" (aria-invalid) y el aviso (aria-describedby) una sola vez, sin regiones vivas. Mientras la
+  // persona corrige un campo con error, su aviso se actualiza y desaparece cuando el campo queda bien.
+  const [errores, setErrores] = useState<Errores>({});
+  const revisar = (el: HTMLInputElement | HTMLSelectElement) => avisoDeCampo(el.validity, el instanceof HTMLSelectElement);
+  const alCambiar = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const el = e.currentTarget;
+    const nombre = el.name as Campo;
+    setValues({ ...values, [nombre]: el.value });
+    if (!errores[nombre]) return;
+    const aviso = revisar(el);
+    setErrores((prev) => {
+      const siguiente = { ...prev };
+      if (aviso) siguiente[nombre] = aviso;
+      else delete siguiente[nombre];
+      return siguiente;
+    });
   };
+  // Lo que cada campo lleva para su aviso: aria-invalid y aria-describedby solo mientras tiene un error.
+  const conAviso = (nombre: Campo) => ({
+    "aria-invalid": errores[nombre] ? true : undefined,
+    "aria-describedby": errores[nombre] ? errorId(nombre) : undefined,
+  });
+  const aviso = (nombre: Campo) =>
+    errores[nombre] && (
+      <p id={errorId(nombre)} className="mt-1 text-sm text-red-700">
+        {t.aviso[errores[nombre]]}
+      </p>
+    );
 
   // min-w-0: dentro de la fila de dos columnas, el campo se encoge en vez de desbordar en celulares angostos.
   const campo = (c: (typeof filaNombre)[number] | (typeof filaContacto)[number] | (typeof campos)[number]) => (
@@ -132,25 +161,29 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
         autoComplete={c.autoComplete}
         required
         value={values[c.name]}
-        onChange={(e) => setValues({ ...values, [c.name]: e.target.value })}
-        // Solo el correo lleva ejemplo: muestra el formato que se espera.
+        onChange={alCambiar}
+        // Solo el correo lleva ejemplo: muestra el formato que se espera. ink/85 sobre blanco: 4.8:1 (antes ink/50, 2.3:1).
         placeholder={c.name === "correo" ? t.ejemploCorreo : undefined}
-        {...validar}
-        className={`${campoClase} placeholder:text-ink/50`}
+        {...conAviso(c.name)}
+        className={`${campoClase} placeholder:text-ink/85`}
       />
+      {aviso(c.name)}
     </div>
   );
   const paises = useMemo(() => countryOptions(lang), [lang]);
 
+  // Los enlaces que salen de la página avisan, solo para lectores de pantalla, qué abren: el correo o una pestaña nueva.
   const whatsapp = whatsappUrl(t.waTexto);
   const correo = (
     <a href={`mailto:${correoInfo}`} className={enlace}>
       {correoInfo}
+      <AvisoCorreo />
     </a>
   );
   const wa = (
     <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={enlace}>
       WhatsApp
+      <AvisoPestana />
     </a>
   );
   const escribe = t.escribe(correo, wa);
@@ -162,6 +195,25 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
   const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (status === "sending") return;
+    const nuevos: Errores = {};
+    let primero: HTMLInputElement | HTMLSelectElement | null = null;
+    for (const el of e.currentTarget.querySelectorAll<HTMLInputElement | HTMLSelectElement>("input[required], select[required]")) {
+      const a = revisar(el);
+      if (!a) continue;
+      nuevos[el.name as Campo] = a;
+      primero ??= el;
+    }
+    if (primero) {
+      // flushSync: aria-invalid y aria-describedby ya están en el campo cuando recibe el foco y el lector lo anuncia.
+      // Un aviso viejo de la verificación o del envío se quita: lo que hay que corregir ahora son los campos.
+      flushSync(() => {
+        setErrores(nuevos);
+        if (status !== "idle") setStatus("idle");
+      });
+      primero.focus();
+      return;
+    }
+    setErrores({});
     if (!captcha) {
       setStatus("sin-captcha");
       return;
@@ -180,7 +232,7 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
   };
 
   return (
-    <section id="contacto" className="scroll-mt-20 bg-mist py-20">
+    <section id="contacto" className="bg-mist py-20">
       <div className="mx-auto grid max-w-page gap-10 px-4 sm:px-6 md:grid-cols-2">
         <div>
           <h2 className="text-3xl font-semibold tracking-tight">
@@ -190,16 +242,16 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
           <ul role="list" className="mt-6 space-y-3">
             <li>
               <a href={`mailto:${correoInfo}`} className="inline-flex items-center gap-3 font-medium text-navy hover:text-brand">
-                <span aria-hidden="true" className="w-5 text-center text-xl leading-none text-brand">
-                  @
-                </span>
+                <span data-glifo="@" className="glifo w-5 text-center text-xl leading-none text-brand" />
                 {correoInfo}
+                <AvisoCorreo />
               </a>
             </li>
             <li>
               <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-3 font-medium text-navy hover:text-brand">
                 <WhatsAppIcon className="h-5 w-5 text-[#25D366]" />
                 WhatsApp {telefonoWhatsApp}
+                <AvisoPestana />
               </a>
             </li>
           </ul>
@@ -214,7 +266,7 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
             {t.sinLlave} {escribe}.
           </p>
         ) : (
-          <form onSubmit={onSubmit} onFocus={() => setEnUso(true)} className="grid gap-4 rounded-lg border border-line bg-white p-6">
+          <form noValidate onSubmit={onSubmit} onFocus={() => setEnUso(true)} className="grid gap-4 rounded-lg border border-line bg-white p-6">
             {/* Dos campos por fila solo si el formulario tiene espacio: en celular va uno por fila, y entre 768 y 1023 px
                 el formulario comparte el ancho con el texto y también va uno por fila. */}
             <div className={filaDoble}>{filaNombre.map(campo)}</div>
@@ -230,8 +282,8 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
                 autoComplete="country-name"
                 required
                 value={values.pais}
-                onChange={(e) => setValues({ ...values, pais: e.target.value })}
-                {...validar}
+                onChange={alCambiar}
+                {...conAviso("pais")}
                 className={campoClase}
               >
                 <option value="" disabled>
@@ -243,6 +295,7 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
                   </option>
                 ))}
               </select>
+              {aviso("pais")}
             </div>
             <input
               type="checkbox"
@@ -282,6 +335,7 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
               {t.acepto}{" "}
               <a href="/privacidad" target="_blank" rel="noopener" className={enlace}>
                 {t.politica}
+                <AvisoPestana />
               </a>{" "}
               {t.aceptoFin}
             </p>

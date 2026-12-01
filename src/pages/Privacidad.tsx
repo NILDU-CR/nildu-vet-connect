@@ -170,7 +170,7 @@ const seccionesEn: Seccion[] = [
 const documento: Record<Lang, Documento> = {
   es: {
     titulo: "Política de privacidad",
-    actualizado: "23 de noviembre de 2026",
+    actualizado: "1 de diciembre de 2026",
     intro: [
       "Esta política explica qué datos personales trata Nildu en este sitio (www.nildu.com) y en el software Nildu (nildu.app), para qué los usa, con quién los comparte y cómo los protege. Al enviar el formulario de demo o crear tu cuenta, aceptas esta política. Puedes revocar tu consentimiento en cualquier momento.",
     ],
@@ -178,7 +178,7 @@ const documento: Record<Lang, Documento> = {
   },
   en: {
     titulo: "Privacy Policy",
-    actualizado: "November 23, 2026",
+    actualizado: "December 1, 2026",
     intro: [
       "This policy explains what personal data Nildu processes on this website (www.nildu.com) and in the Nildu software (nildu.app), what it uses it for, who it shares it with and how it protects it. By submitting the demo form or creating your account, you accept this policy. You can withdraw your consent at any time.",
     ],

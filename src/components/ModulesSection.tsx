@@ -223,6 +223,12 @@ const modulos: Modulo[] = [
 const tabId = (m: Modulo) => `modulo-tab-${m.id}`;
 const panelId = (m: Modulo) => `modulo-panel-${m.id}`;
 
+// Anillo de foco de las pestañas y del panel, por dentro: la fila de pestañas tiene overflow-x-auto desde 768 px y
+// recortaba el contorno global (que va 2 px por fuera). Son dos tonos, el morado de marca por fuera y blanco por
+// dentro, para que se vea sobre el fondo mist y sobre el navy de la pestaña activa y del panel (más de 3:1 en los dos).
+// Que la barra fija no las tape al llegar con Tab (o Shift+Tab) lo resuelve el scroll-padding-top del html (index.css).
+const foco = "focus-visible:-outline-offset-2 focus-visible:inset-ring-4 focus-visible:inset-ring-white";
+
 const ModulesSection = () => {
   const [activo, setActivo] = useState(0);
   const pestanas = useRef<(HTMLButtonElement | null)[]>([]);
@@ -234,11 +240,17 @@ const ModulesSection = () => {
     pestanas.current[i]?.focus();
   };
 
-  // Flechas con vuelta al otro extremo, Home y End: el patrón de pestañas de WAI-ARIA.
+  // Todas las pestañas están en el orden de Tab: con una sola (tabindex roving), quien no conoce las flechas sentía que
+  // Tab se saltaba los módulos. Tab solo mueve el foco; Enter, Espacio o el clic muestran el módulo. Si mostrara al
+  // enfocar, recorrer las seis cambiaría el panel (de alto distinto) cinco veces y siempre se llegaría al de Reportes.
+  // Las flechas (con vuelta al otro extremo), Home y End siguen como en el patrón de pestañas de WAI-ARIA: mueven el
+  // foco desde la pestaña enfocada y la muestran.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const actual = pestanas.current.indexOf(e.target as HTMLButtonElement);
+    if (actual === -1) return;
     const ultima = modulos.length - 1;
-    if (e.key === "ArrowRight") ir(activo === ultima ? 0 : activo + 1);
-    else if (e.key === "ArrowLeft") ir(activo === 0 ? ultima : activo - 1);
+    if (e.key === "ArrowRight") ir(actual === ultima ? 0 : actual + 1);
+    else if (e.key === "ArrowLeft") ir(actual === 0 ? ultima : actual - 1);
     else if (e.key === "Home") ir(0);
     else if (e.key === "End") ir(ultima);
     else return;
@@ -246,7 +258,7 @@ const ModulesSection = () => {
   };
 
   return (
-    <section id="funciones" className="scroll-mt-20 bg-mist py-20">
+    <section id="funciones" className="bg-mist py-20">
       <div className="mx-auto max-w-page px-4 sm:px-6">
         <div className="text-center">
           <h2 className="mx-auto max-w-2xl text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -274,9 +286,8 @@ const ModulesSection = () => {
                 id={tabId(m)}
                 aria-selected={i === activo}
                 aria-controls={panelId(m)}
-                tabIndex={i === activo ? 0 : -1}
                 onClick={() => setActivo(i)}
-                className={`shrink-0 whitespace-nowrap rounded-xl px-2 py-3 text-sm font-medium md:rounded-b-none md:rounded-t-xl md:px-6 md:pb-3.5 md:pt-3 ${
+                className={`${foco} shrink-0 whitespace-nowrap rounded-xl px-2 py-3 text-sm font-medium md:rounded-b-none md:rounded-t-xl md:px-6 md:pb-3.5 md:pt-3 ${
                   i === activo ? "bg-navy text-white" : "bg-white text-ink hover:text-navy md:bg-transparent"
                 }`}
               >
@@ -294,7 +305,7 @@ const ModulesSection = () => {
               tabIndex={0}
               hidden={i !== activo}
               // La esquina superior izquierda queda cuadrada solo cuando la primera pestaña se funde con el panel.
-              className={`mt-2 rounded-2xl bg-navy p-8 text-white md:mt-0 lg:p-10 ${activo === 0 ? "md:rounded-tl-none" : ""}`}
+              className={`${foco} mt-2 rounded-2xl bg-navy p-8 text-white md:mt-0 lg:p-10 ${activo === 0 ? "md:rounded-tl-none" : ""}`}
             >
               <div className={`grid items-center gap-10 ${m.img ? "lg:grid-cols-[1fr_1.15fr]" : ""}`}>
                 <div>
@@ -305,9 +316,7 @@ const ModulesSection = () => {
                   <ul role="list" className="mt-6 space-y-2">
                     {m[lang].items.map((item) => (
                       <li key={item} className="flex gap-3">
-                        <span aria-hidden="true" className="text-cta">
-                          —
-                        </span>
+                        <span data-glifo="—" className="glifo text-cta" />
                         {item}
                       </li>
                     ))}

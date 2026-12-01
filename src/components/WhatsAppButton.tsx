@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { nombrePestanaNueva } from "@/lib/avisos";
 import { whatsappUrl } from "@/lib/contact";
 import { useLang } from "@/lib/i18n";
 import { WhatsAppIcon } from "./Icons";
@@ -30,17 +31,18 @@ const WhatsAppButton = ({ zonasListas }: { zonasListas: boolean }) => {
     return () => io.disconnect();
   }, [zonasListas]);
 
+  // Oculto, el botón queda con visibility: hidden (invisible) al terminar de desvanecerse: eso lo saca a la vez de la
+  // vista, del orden de Tab y de las tecnologías de apoyo, sin aria-hidden que se prende y se apaga. El nombre avisa que
+  // el chat abre en otra pestaña; ring-white: el foco se ve también cuando el botón flota sobre el navy de Precios.
   return (
     <a
       href={whatsappUrl(t.mensaje)}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={t.etiqueta}
+      aria-label={nombrePestanaNueva(t.etiqueta, lang)}
       title={t.etiqueta}
-      aria-hidden={oculto || undefined}
-      tabIndex={oculto ? -1 : undefined}
-      className={`fixed bottom-4 right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_6px_20px_rgba(23,44,68,0.3)] transition-[opacity,translate,scale] duration-200 hover:scale-105 motion-reduce:transition-none sm:bottom-5 sm:right-5 sm:h-14 sm:w-14 ${
-        oculto ? "pointer-events-none translate-y-3 opacity-0" : ""
+      className={`fixed bottom-4 right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_6px_20px_rgba(23,44,68,0.3)] transition-[opacity,translate,scale,visibility] duration-200 hover:scale-105 focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none sm:bottom-5 sm:right-5 sm:h-14 sm:w-14 ${
+        oculto ? "pointer-events-none invisible translate-y-3 opacity-0" : ""
       }`}
     >
       <WhatsAppIcon className="h-6 w-6 sm:h-7 sm:w-7" />

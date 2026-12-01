@@ -36,10 +36,12 @@ const Index = () => {
     startTransition(() => setResto(true));
   }, []);
 
+  // main#contenido es el destino de "Saltar al contenido" (en la barra). El botón flotante de WhatsApp va al final del
+  // main y no suelto en el body, para que todo el contenido quede dentro de una región (landmark).
   return (
     <>
       <Navbar />
-      <main>
+      <main id="contenido" tabIndex={-1}>
         <HeroSection />
         {resto && (
           <>
@@ -50,9 +52,9 @@ const Index = () => {
             <ContactForm plan={plan} />
           </>
         )}
+        <WhatsAppButton zonasListas={resto} />
       </main>
       {resto && <Footer />}
-      <WhatsAppButton zonasListas={resto} />
     </>
   );
 };

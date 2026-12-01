@@ -1,10 +1,12 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { FocusEvent } from "react";
 import wordmark from "@/assets/brand/wordmark.png";
 import { paginaSoporte } from "@/lib/contact";
 import { useLang } from "@/lib/i18n";
 import { logoBarra, primaryButton } from "@/lib/styles";
 import { CloseIcon, MenuIcon } from "./Icons";
 import LangToggle from "./LangToggle";
+import SaltarAlContenido from "./SaltarAlContenido";
 
 const textos = {
   es: {
@@ -37,20 +39,43 @@ const textos = {
 
 const entrar = "rounded-md border border-line px-4 py-2 text-sm font-medium text-navy hover:border-navy";
 
+// data-barra-fija: la barra queda fija arriba al desplazarse; src/index.css le da al html el scroll-padding para que no
+// tape lo que recibe el foco.
 const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const boton = useRef<HTMLButtonElement>(null);
   const [lang] = useLang();
   const t = textos[lang];
 
+  // Con el menú abierto, Escape lo cierra y devuelve el foco al botón que lo abrió.
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      boton.current?.focus();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  // El menú abierto agranda la barra fija y taparía lo que sigue: si el foco sale de la barra (Tab desde el último
+  // enlace, o un clic en la página), el menú se cierra. Si el foco sale de la ventana (relatedTarget null), queda abierto.
+  const onBlur = (e: FocusEvent<HTMLElement>) => {
+    if (open && e.relatedTarget instanceof Node && !e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+  };
+
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white">
+    <header data-barra-fija="" onBlur={onBlur} className="sticky top-0 z-40 border-b border-line bg-white">
+      <SaltarAlContenido />
       <nav aria-label={t.nav} className="mx-auto flex h-16 max-w-page items-center justify-between px-4 sm:px-6">
         <a href="#inicio" className="shrink-0">
           <img src={wordmark} alt="Nildu" width={241} height={84} className={logoBarra} />
         </a>
+        {/* py-0.5: cada enlace mide 24 px de alto (WCAG 2.5.8) sin mover el texto, que queda centrado en la barra. */}
         <div className="hidden items-center gap-8 lg:flex">
           {t.links.map((l) => (
-            <a key={l.href} href={l.href} className="text-sm text-ink hover:text-navy">
+            <a key={l.href} href={l.href} className="py-0.5 text-sm text-ink hover:text-navy">
               {l.label}
             </a>
           ))}
@@ -68,6 +93,7 @@ const Navbar = () => {
             {t.entrar}
           </a>
           <button
+            ref={boton}
             type="button"
             onClick={() => setOpen(!open)}
             aria-expanded={open}
@@ -79,20 +105,20 @@ const Navbar = () => {
           </button>
         </div>
       </nav>
-      {open && (
-        <div id="menu-movil" className="border-t border-line lg:hidden">
-          {t.links.map((l) => (
-            <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="block px-4 py-3 text-ink hover:bg-mist">
-              {l.label}
-            </a>
-          ))}
-          <div className="px-4 py-3">
-            <a href="#contacto" onClick={() => setOpen(false)} className={`${primaryButton} w-full text-center`}>
-              {t.demo}
-            </a>
-          </div>
+      {/* El menú siempre está en la página (oculto con hidden mientras está cerrado), para que aria-controls del botón
+          apunte a algo. Tocar un enlace lo cierra. */}
+      <div id="menu-movil" hidden={!open} className="border-t border-line lg:hidden">
+        {t.links.map((l) => (
+          <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="block px-4 py-3 text-ink hover:bg-mist">
+            {l.label}
+          </a>
+        ))}
+        <div className="px-4 py-3">
+          <a href="#contacto" onClick={() => setOpen(false)} className={`${primaryButton} w-full text-center`}>
+            {t.demo}
+          </a>
         </div>
-      )}
+      </div>
     </header>
   );
 };

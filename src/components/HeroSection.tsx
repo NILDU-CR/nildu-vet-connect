@@ -43,7 +43,7 @@ const HeroSection = () => {
   const t = textos[lang];
 
   return (
-    <section id="inicio" className="scroll-mt-20">
+    <section id="inicio">
       <div className="mx-auto max-w-page px-4 pb-20 pt-10 sm:px-6 md:pt-14">
         <div className="mx-auto max-w-4xl text-center">
           {/* Título corto: dos líneas en todos los anchos, para que la captura del portal suba al primer pantallazo. */}

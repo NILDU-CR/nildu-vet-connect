@@ -1,3 +1,4 @@
+import { AvisoCorreo, AvisoPestana } from "@/components/Avisos";
 import FaqSection from "@/components/FaqSection";
 import PageShell from "@/components/PageShell";
 import { WhatsAppIcon } from "@/components/Icons";
@@ -36,22 +37,22 @@ const Soporte = () => {
           <h1 className="text-4xl font-semibold tracking-tight">{t.titulo}</h1>
           <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink">{t.texto}</p>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {/* Los glifos (@, →) son contenido generado sin texto alternativo (clase glifo en src/index.css). Las
+                tarjetas que salen de la página avisan, solo para lectores de pantalla, qué abren. */}
             <a href={whatsappUrl(t.waTexto)} target="_blank" rel="noopener noreferrer" className={tarjeta}>
               <WhatsAppIcon className="h-6 w-6 text-[#25D366]" />
               <p className="mt-4 font-semibold">WhatsApp</p>
               <p className="mt-1 text-ink">{telefonoWhatsApp}</p>
+              <AvisoPestana />
             </a>
             <a href={`mailto:${correoSoporte[lang]}`} className={tarjeta}>
-              <span aria-hidden="true" className="text-2xl leading-none text-brand">
-                @
-              </span>
+              <span data-glifo="@" className="glifo text-2xl leading-none text-brand" />
               <p className="mt-4 font-semibold">{t.correo}</p>
               <p className="mt-1 text-ink">{correoSoporte[lang]}</p>
+              <AvisoCorreo />
             </a>
             <a href="https://nildu.app" className={tarjeta}>
-              <span aria-hidden="true" className="text-2xl leading-none text-brand">
-                →
-              </span>
+              <span data-glifo="→" className="glifo text-2xl leading-none text-brand" />
               <p className="mt-4 font-semibold">{t.entrar}</p>
               <p className="mt-1 text-ink">{t.entrarTexto}</p>
             </a>

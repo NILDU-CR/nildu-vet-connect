@@ -110,7 +110,7 @@ const PricingSection = ({ onElegir }: { onElegir: (plan: PlanElegido) => void })
   const volumen = isVolume(users);
 
   return (
-    <section id="precios" className="scroll-mt-20 bg-navy py-20 text-white">
+    <section id="precios" className="bg-navy py-20 text-white">
       <div className="mx-auto max-w-page px-4 sm:px-6">
         <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_1fr]">
           <div>
@@ -146,15 +146,19 @@ const PricingSection = ({ onElegir }: { onElegir: (plan: PlanElegido) => void })
               </button>
             </div>
             <p className="mt-8 text-sm text-white/75">{t.cuantos}</p>
+            {/* El nombre de cada botón son las palabras ("Quitar un usuario"), solo para lectores de pantalla; el signo
+                que se ve no se lee. Sin aria-label, el nombre sale del contenido. */}
             <div className="mt-3 flex items-center gap-4">
-              <button type="button" aria-label={t.quitar} disabled={users === MIN_USERS} onClick={() => elegir(period, users - 1)} className={contadorBoton}>
-                −
+              <button type="button" disabled={users === MIN_USERS} onClick={() => elegir(period, users - 1)} className={contadorBoton}>
+                <span aria-hidden="true">−</span>
+                <span className="sr-only">{t.quitar}</span>
               </button>
               <span aria-live="polite" className="min-w-[3ch] text-center text-2xl font-semibold">
                 {volumen ? `${PLAN.maxQuotedUsers}+` : users}
               </span>
-              <button type="button" aria-label={t.agregar} disabled={users === MAX_USERS} onClick={() => elegir(period, users + 1)} className={contadorBoton}>
-                +
+              <button type="button" disabled={users === MAX_USERS} onClick={() => elegir(period, users + 1)} className={contadorBoton}>
+                <span aria-hidden="true">+</span>
+                <span className="sr-only">{t.agregar}</span>
               </button>
               <span className="text-xs text-white/70">
                 {t.incluidos(PLAN.includedUsers)} {t.enPlan}
@@ -163,7 +167,7 @@ const PricingSection = ({ onElegir }: { onElegir: (plan: PlanElegido) => void })
           </div>
 
           <div id="tu-plan" className="rounded-xl bg-white p-6 text-navy shadow-[0_20px_50px_rgba(0,0,0,0.28)]">
-            <p className="text-sm font-semibold">{t.tuPlan}</p>
+            <h3 className="text-sm font-semibold">{t.tuPlan}</h3>
             <p className="text-xs text-ink">{volumen ? t.masDe : `${anual ? t.anual : t.mensual} · ${t.usuarios(users)}`}</p>
             <div className="mt-3">
               {!volumen && (

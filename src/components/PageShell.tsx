@@ -5,10 +5,12 @@ import { useLang } from "@/lib/i18n";
 import { logoBarra } from "@/lib/styles";
 import Footer from "./Footer";
 import LangToggle from "./LangToggle";
+import SaltarAlContenido from "./SaltarAlContenido";
 
 type PageShellProps = { title: string; children: ReactNode };
 
-// Marco de las páginas sueltas (soporte, términos, privacidad): encabezado mínimo, sin el menú de la landing.
+// Marco de las páginas sueltas (soporte, términos, privacidad, accesibilidad): encabezado mínimo, sin el menú de la
+// landing, y "Saltar al contenido" como primer elemento enfocable.
 const PageShell = ({ title, children }: PageShellProps) => {
   const [lang] = useLang();
 
@@ -18,7 +20,9 @@ const PageShell = ({ title, children }: PageShellProps) => {
 
   return (
     <>
-      <header className="border-b border-line bg-white">
+      {/* relative: "Saltar al contenido" aparece dentro de la barra al recibir el foco. */}
+      <header className="relative border-b border-line bg-white">
+        <SaltarAlContenido />
         <div className="mx-auto flex h-16 max-w-page items-center justify-between px-4 sm:px-6">
           <a href="/" className="shrink-0">
             <img src={wordmark} alt="Nildu" width={241} height={84} className={logoBarra} />
@@ -31,7 +35,9 @@ const PageShell = ({ title, children }: PageShellProps) => {
           </div>
         </div>
       </header>
-      <main>{children}</main>
+      <main id="contenido" tabIndex={-1}>
+        {children}
+      </main>
       <Footer />
     </>
   );

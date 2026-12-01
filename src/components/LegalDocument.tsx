@@ -1,5 +1,6 @@
 import { useLang } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
+import { AvisoCorreo } from "./Avisos";
 import PageShell from "./PageShell";
 
 // Un bloque de una sección: un párrafo, una lista o una tabla (proveedores, plazos de conservación).
@@ -23,16 +24,23 @@ const idSeccion = (i: number) => `seccion-${i + 1}`;
 // dominio del correo exige un carácter después de cada punto, así el punto final de una oración no queda en el enlace.
 const ENLACE_O_CORREO = /(\[[^\]]+\]\([^)\s]+\)|[\w.+-]+@[\w-]+(?:\.[\w-]+)+)/;
 const ENLACE = /^\[([^\]]+)\]\(([^)\s]+)\)$/;
-const claseEnlace = "font-medium text-brand underline underline-offset-2";
+// py-0.5: cada enlace mide al menos 24 px de alto (WCAG 2.5.8) sin mover el texto.
+const claseEnlace = "py-0.5 font-medium text-brand underline underline-offset-2";
 
+// Los enlaces mailto: avisan, solo para lectores de pantalla, que abren el programa de correo.
 const Texto = ({ texto }: { texto: string }) => (
   <>
     {texto.split(ENLACE_O_CORREO).map((parte, i) => {
       if (i % 2 === 0) return parte;
       const enlace = ENLACE.exec(parte);
-      return (
-        <a key={i} href={enlace ? enlace[2] : `mailto:${parte}`} className={claseEnlace}>
-          {enlace ? enlace[1] : parte}
+      return enlace ? (
+        <a key={i} href={enlace[2]} className={claseEnlace}>
+          {enlace[1]}
+        </a>
+      ) : (
+        <a key={i} href={`mailto:${parte}`} className={claseEnlace}>
+          {parte}
+          <AvisoCorreo />
         </a>
       );
     })}
@@ -52,9 +60,7 @@ const BloqueLegal = ({ bloque }: { bloque: Bloque }) => {
       <ul role="list" className="mt-3 space-y-2">
         {bloque.lista.map((item) => (
           <li key={item} className="flex gap-3 leading-relaxed text-ink">
-            <span aria-hidden="true" className="text-brand">
-              —
-            </span>
+            <span data-glifo="—" className="glifo text-brand" />
             <span>
               <Texto texto={item} />
             </span>
@@ -120,7 +126,7 @@ const LegalDocument = ({ documento }: { documento: Record<Lang, Documento> }) =>
           <ol role="list" className="mt-3 gap-x-6 text-sm sm:columns-2">
             {secciones.map((s, i) => (
               <li key={s.titulo} className="mb-1.5 break-inside-avoid">
-                <a href={`#${idSeccion(i)}`} className="text-ink hover:text-brand">
+                <a href={`#${idSeccion(i)}`} className="py-0.5 text-ink hover:text-brand">
                   {s.titulo}
                 </a>
               </li>

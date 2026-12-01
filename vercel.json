@@ -24,6 +24,8 @@
   "rewrites": [
     { "source": "/soporte", "destination": "/index.html" },
     { "source": "/support", "destination": "/index.html" },
+    { "source": "/accesibilidad", "destination": "/index.html" },
+    { "source": "/accessibility", "destination": "/index.html" },
     { "source": "/terminos", "destination": "/index.html" },
     { "source": "/privacidad", "destination": "/index.html" }
   ]

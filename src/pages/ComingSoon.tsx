@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import wordmark from "@/assets/brand/wordmark.png";
+import { AvisoCorreo } from "@/components/Avisos";
 import Countdown from "@/components/Countdown";
 import HeroTitle from "@/components/HeroTitle";
 import { correoInfo } from "@/lib/contact";
@@ -46,8 +47,9 @@ const ComingSoon = () => {
         {t.titulo}
       </h1>
       {/* Los tres puntos del logo (celeste, violeta y anaranjado) saltan uno tras otro, como algo que está por llegar;
-          sus colores, la animación y el degradado del título están en src/index.css. */}
-      <div aria-hidden="true" className="puntos-proximamente mt-3 flex gap-2.5 sm:mt-4">
+          sus colores, la animación y el degradado del título están en src/index.css. Son cajas vacías: no tienen nada
+          que leer y no hace falta aria-hidden. */}
+      <div className="puntos-proximamente mt-3 flex gap-2.5 sm:mt-4">
         <span className="h-3 w-3 rounded-full" />
         <span className="h-3 w-3 rounded-full" />
         <span className="h-3 w-3 rounded-full" />
@@ -64,6 +66,7 @@ const ComingSoon = () => {
       {/* En celular el botón ocupa el ancho, hasta 24 rem: más fácil de tocar. */}
       <a href={`mailto:${correoInfo}`} className={`${primaryButton} mt-5 w-full max-w-sm sm:mt-6 sm:w-auto`}>
         {t.escribir}
+        <AvisoCorreo />
       </a>
     </main>
   );
