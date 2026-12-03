@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChangeEvent, FocusEvent, FormEvent, ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { medirLead } from "@/lib/analytics";
 import { correoInfo, telefonoWhatsApp, whatsappUrl } from "@/lib/contact";
 import { countryOptions } from "@/lib/countries";
 import { useLang } from "@/lib/i18n";
 import { submitLead } from "@/lib/lead";
+import { useEnCliente } from "@/lib/prerender";
+import { PAGINAS } from "@/lib/rutas";
 import type { LeadFields } from "@/lib/lead";
 import type { PlanElegido } from "@/lib/pricing";
 import { primaryButton } from "@/lib/styles";
@@ -28,11 +31,14 @@ const enlace = "py-0.5 font-medium text-brand underline underline-offset-2";
 const campoClase =
   "mt-1 w-full rounded-md border border-ink/70 bg-white px-3 py-2 text-navy focus:border-brand focus:outline-hidden focus:ring-1 focus:ring-brand aria-invalid:border-red-700";
 const errorId = (campo: Campo) => `${campo}-error`;
+// El largo máximo que acepta /api/lead por campo (MAX_CAMPO en src/server/lead.ts). Sin él, un texto más largo pasaba
+// la revisión del navegador y el servidor lo rechazaba con el error general, sin decir qué campo corregir (WCAG 3.3.1).
+const MAX_CAMPO = 200;
 
 const textos = {
   es: {
     titulo: "Solicita una demo",
-    texto: "Completa el formulario y el equipo de Nildu te contactará para mostrarte el sistema. Si prefieres, escríbenos directo:",
+    texto: "Completa el formulario (todos los campos son obligatorios) y el equipo de Nildu te contactará para mostrarte el sistema. Si prefieres, escríbenos directo:",
     campos: { nombre: "Nombre", apellido: "Apellido", correo: "Correo", telefono: "Teléfono", veterinaria: "Nombre de la veterinaria", pais: "País" },
     eligePais: "Selecciona un país",
     waTexto: "Hola, quiero agendar una demo de Nildu.",
@@ -42,9 +48,11 @@ const textos = {
       </>
     ),
     ok: "¡Listo! Has enviado tu solicitud. El equipo de Nildu te contactará pronto.",
-    sinCaptcha: "Completa la verificación antes de enviar.",
+    // Con Turnstile invisible no hay nada que completar: sin token es que la verificación sigue en curso o falló.
+    sinCaptcha: "Todavía estamos verificando tu solicitud. Espera unos segundos y vuelve a enviarla o, si no se puede,",
     error: "¡Ups! No se pudo enviar. Para no perder tu solicitud,",
-    captchaFallo: "No se pudo cargar la verificación. Puedes",
+    // Antes decía "Puedes" y quedaba "Puedes escribe a…".
+    captchaFallo: "No se pudo cargar la verificación. Para enviar tu solicitud,",
     enviando: "Enviando…",
     demo: "Agenda una demo",
     acepto: "Al solicitar tu demo, aceptas la",
@@ -59,7 +67,7 @@ const textos = {
   },
   en: {
     titulo: "Request a demo",
-    texto: "Fill in the form and the Nildu team will contact you to show you the system. Or write to us directly:",
+    texto: "Fill in the form (all fields are required) and the Nildu team will contact you to show you the system. Or write to us directly:",
     campos: { nombre: "First name", apellido: "Last name", correo: "Email", telefono: "Phone", veterinaria: "Veterinary clinic name", pais: "Country" },
     eligePais: "Select a country",
     waTexto: "Hi, I'd like to book a Nildu demo.",
@@ -69,9 +77,9 @@ const textos = {
       </>
     ),
     ok: "Done! Your request has been sent. The Nildu team will contact you soon.",
-    sinCaptcha: "Complete the verification before sending.",
+    sinCaptcha: "We're still verifying your request. Wait a few seconds and send it again or, if that doesn't work,",
     error: "Oops! It couldn't be sent. So your request isn't lost,",
-    captchaFallo: "The verification couldn't load. You can",
+    captchaFallo: "The verification couldn't load. To send your request,",
     enviando: "Sending…",
     demo: "Book a demo",
     acepto: "By requesting your demo, you accept the",
@@ -124,7 +132,7 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
   // etiqueta, "no válido" (aria-invalid) y el aviso (aria-describedby) una sola vez, sin regiones vivas. Mientras la
   // persona corrige un campo con error, su aviso se actualiza y desaparece cuando el campo queda bien.
   const [errores, setErrores] = useState<Errores>({});
-  const revisar = (el: HTMLInputElement | HTMLSelectElement) => avisoDeCampo(el.validity, el instanceof HTMLSelectElement);
+  const revisar = (el: HTMLInputElement | HTMLSelectElement) => avisoDeCampo(el.validity, el instanceof HTMLSelectElement, el.value);
   const alCambiar = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const el = e.currentTarget;
     const nombre = el.name as Campo;
@@ -162,6 +170,7 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
         type={c.type}
         autoComplete={c.autoComplete}
         required
+        maxLength={MAX_CAMPO}
         value={values[c.name]}
         onChange={alCambiar}
         // Solo el correo lleva ejemplo: muestra el formato que se espera. ink/85 sobre blanco: 4.8:1 (antes ink/50, 2.3:1).
@@ -172,7 +181,11 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
       {aviso(c.name)}
     </div>
   );
-  const paises = useMemo(() => countryOptions(lang), [lang]);
+  // Los nombres de los países los da Intl.DisplayNames, que puede escribirlos distinto en Node (el build) y en cada
+  // navegador. En el HTML del build y al hidratar va solo Costa Rica, la opción elegida al empezar; la lista completa
+  // llega enseguida en el navegador (src/lib/prerender.ts).
+  const enCliente = useEnCliente();
+  const paises = useMemo(() => (enCliente ? countryOptions(lang) : [{ value: inicial.pais, label: inicial.pais }]), [enCliente, lang]);
 
   // Los enlaces que salen de la página avisan, solo para lectores de pantalla, qué abren: el correo o una pestaña nueva.
   const whatsapp = whatsappUrl(t.waTexto);
@@ -224,7 +237,9 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
     }
     setStatus("sending");
     const result = await submitLead({ ...values, captcha }, { idioma: lang, plan }, fetch);
-    if (result === "ok") {
+    if (result !== "error") {
+      // Google Analytics cuenta solo lo que /api/lead guardó; lo del campo trampa (un bot) se ve igual, pero no cuenta.
+      if (result === "ok") medirLead({ idioma: lang, plan });
       setValues(inicial);
       setStatus("ok");
     } else {
@@ -242,6 +257,9 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
           <h2 className="text-3xl font-semibold tracking-tight">
             <Puntos texto={t.titulo} />
           </h2>
+          {/* Que todos los campos son obligatorios va aquí, antes del formulario, para que nadie se entere recién al enviar
+              (WCAG 3.3.2), sin ocupar una línea dentro de la tarjeta. Los lectores de pantalla además lo anuncian en cada
+              campo por su required. */}
           <p className="mt-4 max-w-md leading-relaxed text-ink">{t.texto}</p>
           <ul role="list" className="mt-6 space-y-3">
             <li>
@@ -307,7 +325,7 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
               checked={values.botcheck !== ""}
               onChange={(e) => setValues({ ...values, botcheck: e.target.checked ? "1" : "" })}
             />
-            {/* La verificación aparece cuando la persona empieza a llenar el formulario; antes no ocupa espacio. */}
+            {/* La verificación (invisible) se carga cuando la persona empieza a llenar el formulario, no con la página. */}
             {enUso && (
               <Captcha
                 key={`${lang}-${captchaKey}`}
@@ -319,9 +337,10 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
                 }
               />
             )}
+            {/* Con la alternativa al lado: si la verificación de Cloudflare no pasa, la persona tiene otra vía ahí mismo. */}
             {status === "sin-captcha" && (
               <p role="alert" className="text-sm text-red-700">
-                {t.sinCaptcha}
+                {t.sinCaptcha} {escribe}.
               </p>
             )}
             {status === "error" && (
@@ -333,13 +352,16 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
                 política. El enlace abre en otra pestaña para no perder lo que la persona ya escribió. */}
             <p className="text-sm text-ink">
               {t.acepto}{" "}
-              <a href="/privacidad" target="_blank" rel="noopener" className={enlace}>
+              <a href={PAGINAS.privacidad[lang]} target="_blank" rel="noopener" className={enlace}>
                 {t.politica}
                 <AvisoPestana />
               </a>{" "}
               {t.aceptoFin}
             </p>
-            <button type="submit" disabled={status === "sending"} className={`${primaryButton} disabled:opacity-60`}>
+            {/* Mientras se envía, aria-disabled y no disabled: el botón tiene el foco al enviar y, si pasara a disabled, el
+                foco se iba al body; tras un error, quien usa teclado o lector de pantalla quedaba sin lugar en la página
+                (WCAG 2.4.3). onSubmit ya ignora un segundo envío mientras status es "sending". */}
+            <button type="submit" aria-disabled={status === "sending"} className={`${primaryButton} aria-disabled:cursor-default aria-disabled:opacity-60`}>
               {status === "sending" ? t.enviando : t.demo}
             </button>
           </form>

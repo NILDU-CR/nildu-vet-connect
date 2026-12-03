@@ -18,6 +18,11 @@ test("validación: un correo mal escrito pide un correo válido", () => {
   assert.equal(avisoDeCampo(validez({ typeMismatch: true }), false), "correo");
 });
 
+test("validación: un campo con solo espacios cuenta como vacío (el servidor lo rechazaría)", () => {
+  assert.equal(avisoDeCampo(validez({ valid: true }), false, "   "), "vacio");
+  assert.equal(avisoDeCampo(validez({ valid: true }), false, " Ana "), null);
+});
+
 test("validación: cualquier otro problema pide completar el campo", () => {
   assert.equal(avisoDeCampo(validez({}), false), "vacio");
 });

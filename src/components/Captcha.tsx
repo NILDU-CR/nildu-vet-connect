@@ -20,14 +20,17 @@ declare global {
   }
 }
 
-// Verificación con Cloudflare Turnstile: sin imágenes ni rompecabezas; en modo Managed casi siempre pasa sola y, si
-// Cloudflare duda, pide marcar una casilla que se puede usar con teclado y lector de pantalla.
+// Verificación con Cloudflare Turnstile en modo Invisible (desde el 2 dic 2026): corre por detrás, sin recuadro,
+// imágenes, rompecabezas ni casillas, y la persona no tiene que hacer nada. Antes estaba en modo Managed, cuyo recuadro
+// tenía los enlaces "Privacidad" y "Ayuda" de Cloudflare demasiado pequeños (WCAG 2.5.8). El modo se cambia en
+// Cloudflare, no aquí; el modo Invisible obliga a citar el Turnstile Privacy Addendum en /privacidad.
 // Widget "Nildu landing - demo form" en la cuenta de Cloudflare de Nildu, para nildu.com, www.nildu.com y
 // nildu-vet-connect.vercel.app. La llave del sitio es pública; la secreta está en Vercel (TURNSTILE_SECRET_KEY) y con
 // ella la función /api/lead verifica el token. En localhost el widget real no carga, así que se usa la llave de prueba
-// de Cloudflare, que siempre pasa (developers.cloudflare.com/turnstile/troubleshooting/testing/); el servidor de
-// desarrollo usa la secreta de prueba que la acepta (vite-plugins/api-lead.ts).
-const SITEKEY = ["localhost", "127.0.0.1"].includes(location.hostname) ? "1x00000000000000000000AA" : "0x4AAAAAAGawQD7CpKSlPkL4";
+// invisible de Cloudflare, que siempre pasa (developers.cloudflare.com/turnstile/troubleshooting/testing/); el servidor
+// de desarrollo usa la secreta de prueba que la acepta (vite-plugins/api-lead.ts).
+// Es una función y no una constante: este archivo también se carga en el build, en Node, donde no hay location.
+const sitekey = () => (["localhost", "127.0.0.1"].includes(location.hostname) ? "1x00000000000000000000BB" : "0x4AAAAAAGawQD7CpKSlPkL4");
 
 let ready: Promise<void> | null = null;
 
@@ -62,13 +65,14 @@ const Captcha = ({ onToken, fallback }: CaptchaProps) => {
       () => {
         if (!alive || !box.current || !window.turnstile) return;
         widget = window.turnstile.render(box.current, {
-          sitekey: SITEKEY,
+          sitekey: sitekey(),
           language: lang,
           theme: "light",
-          // flexible ocupa el ancho del formulario (mínimo 300 px); en pantallas más angostas se usa el compacto.
+          // En modo Invisible no se usa; queda por si el widget vuelve a un modo visible: flexible ocupa el ancho del
+          // formulario (mínimo 300 px) y en pantallas más angostas se usa el compacto.
           size: box.current.offsetWidth < 300 ? "compact" : "flexible",
           callback: onToken,
-          // Sin token válido no se envía: el formulario pide completar la verificación.
+          // Sin token válido no se envía: el formulario pide esperar y volver a enviar, o escribir por otra vía.
           "expired-callback": () => onToken(""),
           "timeout-callback": () => onToken(""),
           "error-callback": () => onToken(""),
@@ -83,8 +87,9 @@ const Captcha = ({ onToken, fallback }: CaptchaProps) => {
   }, [onToken, lang]);
 
   if (failed) return <p className="text-sm text-ink">{fallback}</p>;
-  // Alto del widget normal de Turnstile, para que el botón no salte cuando aparece.
-  return <div ref={box} className="min-h-[65px]" />;
+  // Sin alto reservado: en modo Invisible Turnstile no muestra nada. Si el widget volviera a un modo visible, aquí iba
+  // min-h-[65px] para que el botón no saltara al aparecer el recuadro.
+  return <div ref={box} />;
 };
 
 export default Captcha;

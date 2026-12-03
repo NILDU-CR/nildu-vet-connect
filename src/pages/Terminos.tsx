@@ -265,7 +265,7 @@ const seccionesEn: Seccion[] = [
           "Instructions: Nildu processes the data only to provide the service, according to these terms and the vet clinic's instructions; the vet clinic's use of the system is its instruction and its responsibility.",
           "Clients' consent: the vet clinic must inform its clients and obtain their consent, including that their data is stored in Nildu and with its providers, also outside Costa Rica, and that they may receive appointment emails and receipts.",
           "Confidentiality: Nildu staff who access the data must keep it secret, even after their relationship with Nildu ends.",
-          "Security: Nildu applies the measures in section 3 of the [Privacy Policy](/privacidad).",
+          "Security: Nildu applies the measures in section 3 of the [Privacy Policy](/privacy).",
           `Providers: to run the service, Nildu relies on recognized providers specialized in cloud hosting, network and protection, email delivery, error detection and electronic invoicing. It requires them to meet data protection obligations equivalent to those in this agreement and is responsible for them.`,
           "Clients' rights: Nildu helps the vet clinic handle its clients' access, correction and deletion requests. Anything the vet clinic cannot do from the system, Nildu does in time for the vet clinic to reply to its clients in accordance with the law.",
           "Incidents: if Nildu confirms an incident that affects the vet clinic's data, it notifies the vet clinic without delay and in accordance with the law. The notice explains what happened, which data was affected and what measures Nildu is taking, and Nildu supports the vet clinic in notifying its clients and the relevant authorities.",
@@ -291,7 +291,7 @@ const seccionesEn: Seccion[] = [
   {
     titulo: "9. Information security",
     contenido: [
-      "Nildu protects information with technical and administrative measures: encrypted connections, individual accounts with role-based permissions, lockout after several failed sign-in attempts, backups and access logging. The details are in section 3 of the [Privacy Policy](/privacidad).",
+      "Nildu protects information with technical and administrative measures: encrypted connections, individual accounts with role-based permissions, lockout after several failed sign-in attempts, backups and access logging. The details are in section 3 of the [Privacy Policy](/privacy).",
       "The subscriber and their users are responsible for their part: using strong passwords, giving each user only the permissions they need, deactivating people who no longer work with the vet clinic and protecting the devices they use to access Nildu.",
     ],
   },
@@ -377,14 +377,14 @@ const seccionesEn: Seccion[] = [
 const documento: Record<Lang, Documento> = {
   es: {
     titulo: "Términos y condiciones del servicio",
-    actualizado: "1 de diciembre de 2026",
+    actualizado: "3 de diciembre de 2026",
     intro: [
       "Estos términos regulan el uso de Nildu, el software para veterinarias. Al crear una cuenta o usar Nildu, el suscriptor y sus usuarios aceptan estos términos y sus actualizaciones futuras, que Nildu publicará en esta página.",    ],
     secciones: seccionesEs,
   },
   en: {
     titulo: "Terms and Conditions of Service",
-    actualizado: "December 1, 2026",
+    actualizado: "December 3, 2026",
     intro: [
       "These terms govern the use of Nildu, the software for veterinary clinics. By creating an account or using Nildu, the subscriber and their users accept these terms and their future updates, which Nildu will publish on this page.",    ],
     secciones: seccionesEn,

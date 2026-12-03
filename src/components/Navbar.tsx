@@ -106,10 +106,12 @@ const Navbar = () => {
         </div>
       </nav>
       {/* El menú siempre está en la página (oculto con hidden mientras está cerrado), para que aria-controls del botón
-          apunte a algo. Tocar un enlace lo cierra. */}
-      <div id="menu-movil" hidden={!open} className="border-t border-line lg:hidden">
+          apunte a algo. Tocar un enlace lo cierra. Como la barra es fija, el menú abierto no puede pasar del alto de la
+          ventana menos la barra (h-16): si no cabe (pantalla baja o zoom al 400 %, 320 × 256 px; WCAG 1.4.10 y 2.4.11)
+          se desplaza por dentro. Por eso el anillo de foco de los enlaces va por dentro: el desplazamiento lo recortaría. */}
+      <div id="menu-movil" hidden={!open} className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-line lg:hidden">
         {t.links.map((l) => (
-          <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="block px-4 py-3 text-ink hover:bg-mist">
+          <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="block px-4 py-3 text-ink hover:bg-mist focus-visible:-outline-offset-2">
             {l.label}
           </a>
         ))}

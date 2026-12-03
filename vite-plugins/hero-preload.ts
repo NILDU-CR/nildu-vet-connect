@@ -5,17 +5,24 @@ import type { Plugin } from "vite";
 import { HERO_SIZES, HERO_WIDTHS, heroFile } from "../src/lib/hero.ts";
 import type { HeroLang } from "../src/lib/hero.ts";
 
-// Precarga la imagen del hero (el elemento LCP de la landing) desde el HTML. La landing es una SPA: sin esto, el
-// navegador recién descubre la imagen cuando el JS de React ya bajó, corrió y pintó el hero.
-//
-// El idioma se decide en el navegador, así que un script en línea elige el srcset del idioma y agrega el
-// <link rel="preload">. Repite la lógica de idiomaInicial() en src/lib/i18n.ts (?lang=, lo guardado en
-// localStorage y, si no, español) y la del "Próximamente" de App.tsx: si una cambia, cambiar la otra.
+// El build escribe el HTML de cada ruta ya armado (vite-plugins/prerender.ts), en el idioma de la ruta y con una vista:
+// la página o, con VITE_COMING_SOON=1, "Próximamente". Ese HTML ya trae la imagen del hero (el elemento LCP de la
+// landing) y el navegador la pide apenas la ve. Pero a veces lo que toca mostrar es otra cosa:
+// - la URL trae un ?lang= que no es el idioma de la ruta (/?lang=en). En Vercel eso no llega aquí: una redirección lo
+//   manda a la URL del idioma (vercel.json). Pasa en local (vite preview), donde main.tsx hace lo mismo sin recargar;
+// - el build es de "Próximamente", pero la URL de Vercel (*.vercel.app) muestra el sitio completo.
+// Ahí React pinta desde cero (main.tsx). Este script en línea, en el <head>, lo detecta antes de que se vea nada: oculta
+// #root (clase nildu-espera, en src/index.css) para que no se vea un instante lo que no toca, y en la página de inicio
+// (/ o /en) precarga el hero en el idioma que toca, que el HTML no trae.
+// Repite la lógica de idiomaInicial() en src/lib/i18n.ts (?lang= y, si no, el idioma de la ruta, que es el del HTML) y
+// la del "Próximamente" de main.tsx: si una cambia, cambiar la otra.
+// Lee del HTML: nildu-idioma (el idioma del HTML), que escribe prerender.ts, y nildu-coming-soon y los srcset del hero,
+// que escribe este plugin.
 //
 // Los srcset, que llevan los nombres con hash de Vite, van en <meta> fuera del script. Así el texto del script no
 // cambia cuando cambian las imágenes, y su hash en el CSP de vercel.json (script-src 'sha256-...') tampoco.
 // El script va en una sola línea para que los saltos de línea de Windows no le cambien el hash.
-const SCRIPT = String.raw`(function(){if(location.pathname!=="/")return;var d=document,m=function(n){var e=d.querySelector('meta[name="nildu-'+n+'"]');return e&&e.getAttribute("content")};if(m("coming-soon")==="1"&&/nildu\.com$/.test(location.hostname))return;var l=null;try{l=new URLSearchParams(location.search).get("lang");if(l!=="es"&&l!=="en")l=localStorage.getItem("lang")}catch(e){}if(l!=="es"&&l!=="en")l="es";var s=m("hero-"+l);if(!s)return;var k=d.createElement("link");k.rel="preload";k.as="image";k.setAttribute("imagesrcset",s);k.setAttribute("imagesizes",m("hero-sizes"));k.setAttribute("fetchpriority","high");d.head.appendChild(k)})();`;
+const SCRIPT = String.raw`(function(){var d=document,m=function(n){var e=d.querySelector('meta[name="nildu-'+n+'"]');return e&&e.getAttribute("content")},h=m("idioma");if(!h)return;var p=m("coming-soon")==="1",v=p&&/nildu\.com$/.test(location.hostname),l=new URLSearchParams(location.search).get("lang");if(l!=="es"&&l!=="en")l=h;if(l===h&&p===v)return;d.documentElement.classList.add("nildu-espera");if(v||!/^\/(en\/?)?$/.test(location.pathname))return;var s=m("hero-"+l);if(!s)return;var k=d.createElement("link");k.rel="preload";k.as="image";k.setAttribute("imagesrcset",s);k.setAttribute("imagesizes",m("hero-sizes"));k.setAttribute("fetchpriority","high");d.head.appendChild(k)})();`;
 
 const SCRIPT_CSP = `'sha256-${createHash("sha256").update(SCRIPT).digest("base64")}'`;
 

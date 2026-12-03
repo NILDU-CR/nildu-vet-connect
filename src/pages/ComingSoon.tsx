@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import wordmark from "@/assets/brand/wordmark.png";
 import { AvisoCorreo } from "@/components/Avisos";
 import Countdown from "@/components/Countdown";
@@ -10,13 +9,11 @@ import { primaryButton } from "@/lib/styles";
 
 const textos = {
   es: {
-    pestana: "Nildu · Próximamente",
     titulo: "Próximamente",
     nota: "Estamos preparando el lanzamiento. Escríbenos y te contamos cómo Nildu puede ayudar a tu veterinaria.",
     escribir: `Escríbenos a ${correoInfo}`,
   },
   en: {
-    pestana: "Nildu · Coming soon",
     titulo: "Coming soon",
     nota: "We're getting ready to launch. Write to us and we'll tell you how Nildu can help your vet clinic.",
     escribir: `Email ${correoInfo}`,
@@ -26,7 +23,8 @@ const textos = {
 // Lo que muestra nildu.com antes del lanzamiento (VITE_COMING_SOON=1; ver App.tsx). Una sola pantalla, sin menú ni
 // pie: el logo, "Próximamente" en grande con los colores del logo en movimiento, el título y la bajada de la landing
 // y el correo de contacto. Con "reducir movimiento" activado en el sistema, nada se mueve.
-// El idioma sale de ?lang= o de lo elegido antes en este navegador; si no, español.
+// El idioma lo dice la ruta: / en español y /en en inglés (las demás rutas también muestran "Próximamente", cada una en
+// su idioma, pero no se indexan).
 // En celular todo cabe en una pantalla de 375×667 sin desplazarse: espacios más cortos y letra un poco menor que en
 // computadora. min-h-dvh mide el alto visible, sin la parte que tapan las barras del navegador del celular.
 // "Próximamente" mide unas 7.2 veces su tamaño de letra: con 12.4vw siempre cabe en el ancho del celular (menos los
@@ -35,10 +33,7 @@ const ComingSoon = () => {
   const [lang] = useLang();
   const t = textos[lang];
 
-  useEffect(() => {
-    document.title = t.pestana;
-  }, [t.pestana]);
-
+  // El título de la pestaña ("Nildu, software veterinario · Próximamente") lo pone App.tsx, desde src/lib/seo.ts.
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-linear-to-b/srgb from-white to-mist px-4 py-10 text-center sm:px-6 sm:py-16">
       <img src={wordmark} alt="Nildu" width={241} height={84} className="h-9 w-auto sm:h-12" />

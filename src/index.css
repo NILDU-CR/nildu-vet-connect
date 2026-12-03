@@ -186,7 +186,11 @@
    punto final en anaranjado, como en el logo. La "i" se pinta con un degradado de corte seco: celeste arriba y, abajo,
    el color del texto (currentColor). Con Poppins 600, el punto de la "i" termina a 0.43em del borde superior de la
    caja del texto y el palito empieza a 0.49em; el corte a 0.46em cae en ese hueco en cualquier tamaño. La palabra
-   animada de "Próximamente" no lo usa: ya lleva los colores del logo en movimiento. */
+   animada de "Próximamente" no lo usa: ya lleva los colores del logo en movimiento.
+   Accesibilidad: sobre blanco y mist estos puntos quedan por debajo de 3:1 (anaranjado 2.20:1, celeste 1.69:1). Por
+   decisión del dueño del sitio (2 dic 2026) se mantienen los colores del logo: el color es decoración de marca (WCAG
+   1.4.3, excepción de "pura decoración"); las palabras se leen completas con el palito de la "i" y el texto en su color.
+   Ver LANDING-WCAG22-AA-AUDIT-2026-12.md. */
 @supports ((-webkit-background-clip: text) or (background-clip: text)) {
   .i-celeste {
     background-image: linear-gradient(to bottom, var(--punto-celeste) 0.46em, currentColor 0.46em);
@@ -271,5 +275,20 @@
   40% {
     transform: translateY(-0.6rem);
     opacity: 1;
+  }
+}
+
+/* El HTML que trae la página no es el que toca mostrar (otro idioma, o el "Próximamente" del build fuera de nildu.com):
+   el script en línea del <head> (vite-plugins/hero-preload.ts) pone esta clase y React pinta desde cero (main.tsx).
+   Mientras tanto #root no se ve, como antes de prerenderizar; App.tsx quita la clase al pintar. Si el JS no llega a
+   correr, a los 3 s se muestra el HTML que vino, que es mejor que una página en blanco. */
+html.nildu-espera #root {
+  visibility: hidden;
+  animation: mostrar-raiz 0s 3s forwards;
+}
+
+@keyframes mostrar-raiz {
+  to {
+    visibility: visible;
   }
 }

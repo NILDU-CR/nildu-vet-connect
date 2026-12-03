@@ -5,7 +5,7 @@ const textos = {
   es: {
     etiqueta: "MULTIPLATAFORMA",
     titulo: "En la computadora, la tablet o el celular.",
-    texto: "Nildu funciona en el navegador. No instalas nada ni necesitas un servidor en la veterinaria: entras con tu usuario desde la recepción, el consultorio o la casa.",
+    texto: "Nildu funciona en la nube, desde el navegador. No instalas nada ni necesitas un servidor en la veterinaria: entras con tu usuario desde la recepción, el consultorio o la casa.",
     equipos: [
       { nombre: "Computadora", sistemas: "Windows o Mac", icono: "icono-computadora" },
       { nombre: "Tablet", sistemas: "iPad o Android", icono: "icono-tablet" },
@@ -15,7 +15,7 @@ const textos = {
   en: {
     etiqueta: "ANY DEVICE",
     titulo: "On your computer, tablet or phone.",
-    texto: "Nildu runs in the browser. Nothing to install and no server at the clinic: sign in from the front desk, the exam room or home.",
+    texto: "Nildu runs in the cloud, in your browser. Nothing to install and no server at the clinic: sign in from the front desk, the exam room or home.",
     equipos: [
       { nombre: "Computer", sistemas: "Windows or Mac", icono: "icono-computadora" },
       { nombre: "Tablet", sistemas: "iPad or Android", icono: "icono-tablet" },

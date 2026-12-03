@@ -31,7 +31,7 @@ const Soporte = () => {
   const t = textos[lang];
 
   return (
-    <PageShell title={t.titulo}>
+    <PageShell>
       <section className="bg-mist py-16">
         <div className="mx-auto max-w-page px-4 sm:px-6">
           <h1 className="text-4xl font-semibold tracking-tight">{t.titulo}</h1>

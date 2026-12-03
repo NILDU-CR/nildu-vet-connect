@@ -119,8 +119,9 @@ test("fallo de red o timeout es error", async () => {
   assert.equal(await submitLead(fields, contexto, impl), "error");
 });
 
-test("campo trampa lleno: no envía y simula éxito", async () => {
+// El formulario muestra éxito igual; "trampa" le dice que no es una solicitud de verdad y no la cuenta en Google Analytics.
+test("campo trampa lleno: no envía y lo distingue de un envío real", async () => {
   const f = recordingFetch(json(200, { ok: true }));
-  assert.equal(await submitLead({ ...fields, botcheck: "1" }, contexto, f.impl), "ok");
+  assert.equal(await submitLead({ ...fields, botcheck: "1" }, contexto, f.impl), "trampa");
   assert.equal(f.calls.length, 0);
 });

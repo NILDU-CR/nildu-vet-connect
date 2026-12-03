@@ -18,8 +18,8 @@ export const HERO_SIZES = "(min-width: 1088px) 1040px, (min-width: 640px) calc(1
 
 // Bajada del título del hero; la repite la página "Próximamente".
 export const HERO_BAJADA: Record<HeroLang, string> = {
-  es: "Plataforma inteligente de bienestar veterinario: desde el registro hasta la facturación, todo sin papeleo. Vive una conexión real con los dueños y sus mascotas.",
-  en: "A smart platform for veterinary wellbeing: from check-in to invoicing, all paperless. Build a real connection with owners and their pets.",
+  es: "Software veterinario en la nube: de la agenda y el expediente clínico a la factura electrónica ante Hacienda, todo sin papeleo. Vive una conexión real con los dueños y sus mascotas.",
+  en: "Cloud veterinary software: from the schedule and medical records to electronic invoicing with Hacienda, all paperless. Build a real connection with owners and their pets.",
 };
 
 export const heroFile = (lang: HeroLang, width: HeroWidth) => `hero${lang === "en" ? "-en" : ""}${width === 1700 ? "" : `-${width}`}.webp`;

@@ -1,15 +1,18 @@
 import wordmarkWhite from "@/assets/brand/wordmark-white.png";
 import { nombrePestanaNueva } from "@/lib/avisos";
-import { correoInfo, paginaAccesibilidad, paginaSoporte, whatsappUrl } from "@/lib/contact";
+import { correoInfo, paginaAccesibilidad, paginaSoporte, redesSociales, whatsappUrl } from "@/lib/contact";
 import { useLang } from "@/lib/i18n";
+import { useAnio } from "@/lib/prerender";
+import { PAGINAS } from "@/lib/rutas";
 import { AvisoCorreo } from "./Avisos";
 import { FacebookIcon, InstagramIcon, LinkedInIcon, WhatsAppIcon, XIcon } from "./Icons";
+import LogoW3C from "./LogoW3C";
 
 const redes = [
-  { href: "https://www.linkedin.com/company/nildu/", label: "LinkedIn", Icon: LinkedInIcon },
-  { href: "https://www.facebook.com/nildu", label: "Facebook", Icon: FacebookIcon },
-  { href: "https://www.instagram.com/nilduvet", label: "Instagram", Icon: InstagramIcon },
-  { href: "https://x.com/nilduvet", label: "X", Icon: XIcon },
+  { href: redesSociales.linkedin, label: "LinkedIn", Icon: LinkedInIcon },
+  { href: redesSociales.facebook, label: "Facebook", Icon: FacebookIcon },
+  { href: redesSociales.instagram, label: "Instagram", Icon: InstagramIcon },
+  { href: redesSociales.x, label: "X", Icon: XIcon },
 ];
 
 const textos = {
@@ -18,13 +21,14 @@ const textos = {
 };
 // Cada enlace de texto mide 24 px de alto (WCAG 2.5.8): el relleno vertical de un enlace en línea no mueve nada.
 const enlacePie = "py-0.5 hover:text-white";
-// La declaración de accesibilidad, entre Privacidad y Soporte (Soporte va al final): el nombre y la ruta van en el
-// idioma de la página.
+// La declaración de accesibilidad, entre Privacidad y Soporte (Soporte va al final). Cada enlace lleva a la página en
+// el idioma de la que se ve (/terminos o /terms…), con el nombre en ese idioma.
 const accesibilidad = { es: "Accesibilidad", en: "Accessibility" };
 
 const Footer = () => {
   const [lang] = useLang();
   const t = textos[lang];
+  const anio = useAnio();
   // WhatsApp va con las redes y abre el chat con el mismo número del formulario de contacto.
   const enlaces = [...redes, { href: whatsappUrl(t.waTexto), label: "WhatsApp", Icon: WhatsAppIcon }];
 
@@ -39,12 +43,12 @@ const Footer = () => {
           {/* flex-wrap: con cuatro enlaces la fila ya no cabe en 320 px y la página se desplazaba de lado. */}
           <ul role="list" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm text-white/80">
             <li>
-              <a href="/terminos" className={enlacePie}>
+              <a href={PAGINAS.terminos[lang]} className={enlacePie}>
                 {t.terminos}
               </a>
             </li>
             <li>
-              <a href="/privacidad" className={enlacePie}>
+              <a href={PAGINAS.privacidad[lang]} className={enlacePie}>
                 {t.privacidad}
               </a>
             </li>
@@ -58,8 +62,6 @@ const Footer = () => {
                 {t.soporte}
               </a>
             </li>
-            {/* Junto a Accesibilidad irá el logo de conformidad WCAG 2.2 AA del W3C, pero solo cuando el sitio cumpla de
-                verdad (auditoría completa y limitaciones corregidas). Hoy es parcialmente conforme: sin logo. */}
           </ul>
         </div>
         {/* Las formas de contacto juntas: las redes y, debajo, el correo (alineado a la derecha desde md). */}
@@ -88,8 +90,13 @@ const Footer = () => {
           </a>
         </div>
       </div>
+      {/* El logo del W3C a la derecha, en la misma fila que el ©. py-4 en vez de py-6: el logo (31 px) es más alto que
+          el texto y así la franja mide casi lo mismo que antes. */}
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-page px-4 py-6 text-xs text-white/60 sm:px-6">© {new Date().getFullYear()} Nildu</p>
+        <div className="mx-auto flex max-w-page items-center justify-between gap-4 px-4 py-4 sm:px-6">
+          <p className="text-xs text-white/60">© {anio} Nildu</p>
+          <LogoW3C />
+        </div>
       </div>
     </footer>
   );

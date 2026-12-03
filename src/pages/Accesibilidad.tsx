@@ -1,21 +1,26 @@
 import type { ReactNode } from "react";
 import { AvisoCorreo } from "@/components/Avisos";
+import LogoW3C from "@/components/LogoW3C";
 import PageShell from "@/components/PageShell";
-import { correoAccesibilidad, correoInfo, paginaSoporte } from "@/lib/contact";
+import { correoAccesibilidad, correoInfo } from "@/lib/contact";
 import { useLang } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
+import { PAGINAS } from "@/lib/rutas";
 
 // Declaración de accesibilidad de www.nildu.com, con la estructura del generador de declaraciones del W3C
-// (https://www.w3.org/WAI/planning/statements/generator/). El estado es "parcialmente conforme" con WCAG 2.2 AA
-// porque falta la auditoría completa (con lector de pantalla) y el formulario de demo usa una verificación de un
-// tercero, Cloudflare Turnstile (descrita en "Contenido de terceros"). No cambiarlo, ni mostrar el logo de conformidad
-// del W3C (va en el pie, ver Footer.tsx), hasta que el sitio cumpla de verdad: eso lo decide el dueño del sitio. Al
-// corregir o encontrar una limitación, cambiarla en los dos idiomas y cambiar REVISION. Las dos versiones deben decir
-// lo mismo, sección por sección. El portal (nildu.app) no está cubierto por esta declaración.
+// (https://www.w3.org/WAI/planning/statements/generator/). El estado es "totalmente conforme" con WCAG 2.2 AA desde el
+// 2 dic 2026, por decisión del dueño del sitio, tras la auditoría de los 55 criterios A y AA
+// (LANDING-WCAG22-AA-AUDIT-2026-12.md). El último incumplimiento, los enlaces diminutos del recuadro de Cloudflare
+// Turnstile (WCAG 2.5.8), desapareció al pasar Turnstile a modo Invisible ese mismo día. Las pruebas con lectores de
+// pantalla las hace el dueño, pero por decisión suya no se mencionan en "Cómo evaluamos la accesibilidad". Con este
+// estado va el logo de conformidad del W3C en el pie (Footer.tsx). Si se encuentra un incumplimiento: volver a
+// "Parcialmente conforme", describirlo en "Limitaciones conocidas" y quitar el logo hasta corregirlo. Al corregir o
+// encontrar una limitación, cambiarla en los dos idiomas y cambiar REVISION. Las dos versiones deben decir lo mismo,
+// sección por sección. El portal (nildu.app) no está cubierto por esta declaración.
 
 // Fecha de la última revisión (AAAA-MM-DD). Se muestra con el formato de cada idioma: "30 de noviembre de 2026",
 // "November 30, 2026".
-const REVISION = "2026-12-02";
+const REVISION = "2026-12-03";
 
 const fechaRevision = (lang: Lang) =>
   new Intl.DateTimeFormat(lang === "es" ? "es-CR" : "en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
@@ -48,12 +53,12 @@ const textos = {
       </>
     ),
     estado: "Estado de cumplimiento:",
-    conformidad: "Parcialmente conforme",
+    conformidad: "Totalmente conforme",
     conformidadTexto: (limitaciones: ReactNode) => (
       <>
-        Parcialmente conforme significa que algunas partes del contenido todavía no cumplen por completo la norma. Las limitaciones que
-        conocemos están descritas en {limitaciones}, y todavía no terminamos la auditoría completa del sitio. Por eso no declaramos conformidad
-        total.
+        Totalmente conforme significa que el contenido del sitio cumple por completo las WCAG 2.2 en el nivel AA, sin excepciones. Lo
+        comprobamos revisando los 55 criterios de los niveles A y AA, con pruebas automáticas y manuales. Si aun así encuentras una barrera,
+        revisa {limitaciones} y avísanos.
       </>
     ),
     alcance: "Esta declaración cubre el sitio web www.nildu.com:",
@@ -74,24 +79,22 @@ const textos = {
     pruebas: [
       "Revisiones automáticas con axe, Accessibility Insights for Web y Lighthouse.",
       "Pruebas manuales con el teclado: recorremos cada página sin mouse y revisamos que el foco se vea y siga un orden lógico.",
-      "Pruebas con lectores de pantalla: NVDA en Windows y VoiceOver en macOS e iOS.",
     ],
     evaluacionNota:
       "Las herramientas automáticas detectan solo una parte de los problemas; por eso las combinamos con pruebas manuales. Esta evaluación la hace el equipo de Nildu y no es una certificación externa.",
     compatibilidad: "Buscamos que el sitio funcione bien con:",
     compatibles: [
-      "Las versiones actuales de Chrome, Edge, Firefox y Safari, en computadora y en celular.",
+      "La última versión de Chrome, Edge, Firefox y Safari, en computadora y en celular.",
       "Los lectores de pantalla NVDA, en Windows, y VoiceOver, en macOS e iOS.",
     ],
     tecnologias:
-      "El sitio usa HTML, WAI-ARIA, CSS y JavaScript, y necesita JavaScript activado para mostrarse. Con navegadores antiguos u otras tecnologías de apoyo, algunas partes podrían no funcionar como esperas.",
-    limitaciones:
-      "Aunque cuidamos la accesibilidad, algunas partes del sitio todavía tienen barreras. Si encuentras una que no está en esta lista, avísanos.",
-    terceros: "Contenido de terceros",
+      "El sitio usa HTML, WAI-ARIA, CSS y JavaScript. Las páginas se pueden leer sin JavaScript, pero el formulario de contacto y las demás partes interactivas lo necesitan. Con navegadores antiguos u otras tecnologías de apoyo, algunas partes podrían no funcionar como esperas.",
+    limitaciones: "Hoy no conocemos barreras de accesibilidad en este sitio. Si encuentras una, avísanos y la corregiremos.",
     captcha: (correo: ReactNode) => (
       <>
-        El formulario para solicitar una demo usa Cloudflare Turnstile, una verificación automática de un tercero, sin imágenes ni
-        rompecabezas. Si prefieres no usarla, pide tu demo escribiendo a {correo}, el mismo correo que aparece junto al formulario.
+        El formulario para solicitar una demo usa Cloudflare Turnstile, una verificación automática e invisible de un tercero: no
+        muestra imágenes, rompecabezas ni casillas, y no tienes que hacer nada. Si la verificación no logra confirmar tu envío, pide tu
+        demo escribiendo a {correo}, el mismo correo que aparece junto al formulario.
       </>
     ),
     contacto:
@@ -100,7 +103,7 @@ const textos = {
     respuesta:
       "Para ayudarte más rápido, cuéntanos en qué página estabas, qué intentabas hacer y qué navegador o tecnología de apoyo usas.",
     revision: "Última revisión:",
-    actualizacion: "La actualizaremos cuando terminemos la auditoría completa del sitio.",
+    actualizacion: "La actualizaremos cada vez que hagamos cambios importantes en el sitio.",
   },
   en: {
     titulo: "Accessibility statement",
@@ -127,11 +130,11 @@ const textos = {
       </>
     ),
     estado: "Conformance status:",
-    conformidad: "Partially conformant",
+    conformidad: "Fully conformant",
     conformidadTexto: (limitaciones: ReactNode) => (
       <>
-        Partially conformant means that some parts of the content do not yet fully conform to the standard. The limitations we know about are
-        described under {limitaciones}, and we have not yet finished a full audit of the site. That's why we don't claim full conformance.
+        Fully conformant means that the site's content fully conforms to WCAG 2.2 at level AA, with no exceptions. We checked all 55 level A
+        and AA success criteria with automated and manual testing. If you still run into a barrier, see {limitaciones} and let us know.
       </>
     ),
     alcance: "This statement covers the www.nildu.com website:",
@@ -152,24 +155,22 @@ const textos = {
     pruebas: [
       "Automated checks with axe, Accessibility Insights for Web and Lighthouse.",
       "Manual keyboard testing: we go through each page without a mouse and check that focus is visible and follows a logical order.",
-      "Screen reader testing with NVDA on Windows and VoiceOver on macOS and iOS.",
     ],
     evaluacionNota:
       "Automated tools catch only some issues, so we combine them with manual testing. This evaluation is carried out by the Nildu team and is not an external certification.",
     compatibilidad: "We aim for the site to work well with:",
     compatibles: [
-      "Current versions of Chrome, Edge, Firefox and Safari, on desktop and mobile.",
+      "The latest version of Chrome, Edge, Firefox and Safari, on desktop and mobile.",
       "The NVDA screen reader on Windows, and VoiceOver on macOS and iOS.",
     ],
     tecnologias:
-      "The site uses HTML, WAI-ARIA, CSS and JavaScript, and needs JavaScript turned on to display. With older browsers or other assistive technologies, some parts may not work as you expect.",
-    limitaciones:
-      "Although we take care with accessibility, some parts of the site still have barriers. If you find one that isn't on this list, please let us know.",
-    terceros: "Third-party content",
+      "The site uses HTML, WAI-ARIA, CSS and JavaScript. The pages can be read without JavaScript, but the contact form and the other interactive parts need it. With older browsers or other assistive technologies, some parts may not work as you expect.",
+    limitaciones: "We currently know of no accessibility barriers on this site. If you find one, please let us know and we'll fix it.",
     captcha: (correo: ReactNode) => (
       <>
-        The demo request form uses Cloudflare Turnstile, an automatic check by a third party, with no images or puzzles. If you'd rather not
-        use it, request your demo by writing to {correo}, the same address shown next to the form.
+        The demo request form uses Cloudflare Turnstile, an automatic, invisible check by a third party: it shows no images, puzzles or
+        boxes to tick, and you don't have to do anything. If the check can't confirm your request, request your demo by writing to{" "}
+        {correo}, the same address shown next to the form.
       </>
     ),
     contacto:
@@ -178,7 +179,7 @@ const textos = {
     respuesta:
       "To help us respond faster, tell us which page you were on, what you were trying to do, and which browser or assistive technology you use.",
     revision: "Last reviewed:",
-    actualizacion: "We will update it when we finish the full audit of the site.",
+    actualizacion: "We will update it whenever we make significant changes to the site.",
   },
 };
 
@@ -208,10 +209,10 @@ const Lista = ({ items }: { items: ReactNode[] }) => (
   </ul>
 );
 
-// La declaración tiene una ruta por idioma (/accesibilidad y /accessibility, ver App.tsx); el idioma lo da ?lang= o lo
-// elegido antes, como en las demás páginas. Un solo h1 y los títulos en orden (h2 por sección, h3 dentro de las
-// limitaciones). Los enlaces que salen de la página dicen, solo para lectores de pantalla, qué abren; ningún
-// aria-label reemplaza el texto visible.
+// La declaración tiene una ruta por idioma (/accesibilidad y /accessibility, src/lib/rutas.ts), como las demás páginas:
+// la ruta dice el idioma, y los enlaces a las otras páginas van en ese idioma. Un solo h1 y un h2 por sección. Los
+// enlaces que salen de la página dicen, solo para lectores de pantalla, qué abren; ningún aria-label reemplaza el texto
+// visible.
 const Accesibilidad = () => {
   const [lang] = useLang();
   const t = textos[lang];
@@ -234,7 +235,7 @@ const Accesibilidad = () => {
   );
 
   return (
-    <PageShell title={t.titulo}>
+    <PageShell>
       <article lang={lang} className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <h1 className="text-4xl font-semibold tracking-tight">{t.titulo}</h1>
         <p className="mt-6 text-lg leading-relaxed text-ink">{t.intro}</p>
@@ -245,9 +246,13 @@ const Accesibilidad = () => {
 
         <Seccion id="norma" titulo={t.secciones.norma}>
           <p className={parrafo}>{t.norma(pagina(t.wcagUrl, t.wcag))}</p>
-          <p className="mt-5 rounded-md border border-line bg-mist px-4 py-3 leading-relaxed">
-            {t.estado} <strong className="font-semibold">{t.conformidad}</strong>
-          </p>
+          {/* El estado con el logo de conformidad del W3C a la derecha; en pantallas angostas el logo baja a otra línea. */}
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-mist px-4 py-3">
+            <p className="leading-relaxed">
+              {t.estado} <strong className="font-semibold">{t.conformidad}</strong>
+            </p>
+            <LogoW3C />
+          </div>
           <p className={parrafo}>{t.conformidadTexto(ancla("limitaciones"))}</p>
         </Seccion>
 
@@ -255,10 +260,10 @@ const Accesibilidad = () => {
           <p className={parrafo}>{t.alcance}</p>
           <Lista
             items={[
-              pagina("/", t.paginas.inicio),
-              pagina("/terminos", t.paginas.terminos),
-              pagina("/privacidad", t.paginas.privacidad),
-              pagina(paginaSoporte[lang], t.paginas.soporte),
+              pagina(PAGINAS.inicio[lang], t.paginas.inicio),
+              pagina(PAGINAS.terminos[lang], t.paginas.terminos),
+              pagina(PAGINAS.privacidad[lang], t.paginas.privacidad),
+              pagina(PAGINAS.soporte[lang], t.paginas.soporte),
               t.paginas.esta,
             ]}
           />
@@ -279,7 +284,7 @@ const Accesibilidad = () => {
 
         <Seccion id="limitaciones" titulo={t.secciones.limitaciones}>
           <p className={parrafo}>{t.limitaciones}</p>
-          <h3 className="mt-6 font-semibold">{t.terceros}</h3>
+          {/* Turnstile ya no es una limitación (modo Invisible): queda como nota, sin el subtítulo "Contenido de terceros". */}
           <p className={parrafo}>{t.captcha(correo(correoInfo))}</p>
         </Seccion>
 

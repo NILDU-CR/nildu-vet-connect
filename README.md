@@ -3,6 +3,9 @@
 Sitio público de www.nildu.com. Vite + React + TypeScript + Tailwind. Vercel lo despliega
 (equipo "nildus-projects") en cada push a `main`.
 
+Node.js 26.x (LTS) en el build y en la función: lo fija `engines.node` en `package.json`, que gana sobre la
+versión de Settings → Build and Deployment en Vercel.
+
 ## Correr en local
 
 ```bash
@@ -11,6 +14,9 @@ pnpm dev
 ```
 
 Abre http://localhost:8080. "Próximamente" solo aparece en nildu.com, así que en local se ve la landing.
+
+`pnpm build && pnpm preview` sirve lo mismo que Vercel: cada ruta con su HTML ya armado (ver "SEO" abajo). Para ver
+"Próximamente" en local: `pnpm dev` y abrir http://localhost:8080/?proximamente.
 
 El formulario de demo funciona completo en local sin configurar nada: `pnpm dev` sirve `POST /api/lead`
 (`vite-plugins/api-lead.ts`) con la llave secreta de prueba de Turnstile y `LEADS_DRY_RUN=1`, así que no escribe en
@@ -30,6 +36,16 @@ no tiene ningún permiso de correo. La lista tiene una vista de tablero (Kanban)
 Si la lista falla, el formulario muestra el error con el correo y WhatsApp. Los errores quedan en los logs de la
 función en Vercel, sin datos de la persona. La configuración completa en Microsoft 365 está en
 `C:\NLD\DEMO-FORM-M365-TURNSTILE-GUIDE.md`.
+
+## Google Analytics
+
+Propiedad "Nildu landing" (`G-09E8Q9LN72`), en `src/lib/analytics.ts`. Solo carga en nildu.com y www.nildu.com, y
+solo desde el lanzamiento: mientras se ve "Próximamente" (`VITE_COMING_SOON=1`) no carga nada. En *.vercel.app, vistas
+previas y localhost tampoco. Las vistas de página las manda gtag.js (la carga de cada página y, con la medición
+mejorada, los cambios de URL al cambiar de idioma, de `/` a `/en` por ejemplo, y al volver atrás). El formulario
+manda `generate_lead` solo cuando `/api/lead` guardó la solicitud, con el plan y el idioma, nunca los datos de la
+persona. El CSP de `vercel.json` permite gtag.js y sus envíos, y la política de privacidad lo explica (sección 6, y
+la 8 para sus cookies): si cambia lo que se mide o lo que se guarda en el navegador, hay que revisar las dos cosas.
 
 ## Variables
 
@@ -57,6 +73,35 @@ Del servidor (función `/api/lead`): en Vercel, en el proyecto, para Production 
 
 Si falta una variable, la función responde 503 y el log nombra las que faltan.
 
+## SEO
+
+`pnpm build` escribe el HTML de cada ruta ya armado (`vite-plugins/prerender.ts`): `dist/index.html` para `/`,
+`dist/en.html` para `/en`, `dist/soporte.html` para `/soporte`, etc., más `dist/sitemap.xml`. Así los buscadores y
+las vistas previas de redes ven el contenido, el título, la descripción y la URL canónica de cada página sin correr
+JavaScript. En el navegador, React toma ese HTML (hidrata) si es el que toca mostrar, o pinta desde cero si no (la
+landing en la URL de Vercel cuando nildu.com está en "Próximamente", o un `?lang=` distinto del de la ruta en local).
+
+- Rutas e idiomas: `src/lib/rutas.ts` (`PAGINAS`, `rutasPublicadas`). Una página nueva va ahí y en `src/main.tsx` y
+  `src/entry-server.tsx`; el sitemap y el prearmado la toman solos.
+- Título, descripción, Open Graph, canónica, hreflang y datos estructurados (JSON-LD): `src/lib/seo.ts`. Los
+  precios del JSON-LD salen de `src/lib/pricing.ts`. Nunca calificaciones, reseñas ni datos que no podamos respaldar
+  (`src/lib/seo.test.ts` lo revisa).
+- Cada página tiene una URL por idioma: `/` y `/en`, `/terminos` y `/terms`, `/privacidad` y `/privacy`,
+  `/soporte` y `/support`, `/accesibilidad` y `/accessibility`. La ruta dice el idioma (no se guarda nada en el
+  navegador); cada URL es su propia canónica y declara la del otro idioma con hreflang (x-default: la de español). El
+  botón de idioma lleva a la otra URL sin recargar.
+- Las URL viejas con `?lang=` (`/?lang=en`, `/terminos?lang=en`…) redirigen de forma permanente (308) a la del
+  idioma, en `vercel.json`; `src/lib/rutas.test.ts` revisa que estén todas. `/ayuda` y `/help` siguen yendo a
+  soporte (307).
+- Con `VITE_COMING_SOON=1`, todas las rutas llevan el HTML de "Próximamente" en su idioma; solo `/` se puede indexar
+  (`/en` y las demás llevan `noindex`) y el sitemap lleva solo `/`.
+- `vercel.json`: `cleanUrls` sirve `/soporte` desde `soporte.html` (el build falla sin él), y `*.vercel.app` responde
+  con `X-Robots-Tag: noindex` para que Google no la indexe como copia de nildu.com.
+- El script en línea del `<head>` (`vite-plugins/hero-preload.ts`) va con su hash en la CSP de `vercel.json`: si
+  cambia, `pnpm build` dice el hash nuevo.
+
+El plan completo (competencia, palabras clave, pasos del lanzamiento) está en `C:\NLD\LANDING-SEO-PLAN-2026-12.md`.
+
 ## Verificar
 
 ```bash
@@ -83,5 +128,10 @@ python scripts/optimize-screens.py <carpeta>
 3. Costo por comprobante de Monedly revisado.
 4. `VITE_COMING_SOON=0` en `.env` y verificar que Vercel no la sobrescriba.
 5. Merge a `main`.
+6. Revisar que https://www.nildu.com/sitemap.xml lleve las 10 URL y que `/soporte` y `/en` muestren su propio título
+   al ver el código fuente; después, enviar el sitemap en Google Search Console y Bing Webmaster Tools (lista completa
+   en `C:\NLD\LANDING-SEO-PLAN-2026-12.md`).
+7. Publicar `llms.txt` y `llms-full.txt` para los asistentes de IA, con su prueba (`src/lib/llms.test.ts`) y el enlace
+   en el comentario de `robots.txt`: no van antes del lanzamiento.
 
-> Con `main` en Vercel, la landing completa (precios incluidos) queda pública en nildu-vet-connect.vercel.app y dentro del JS de nildu.com, aunque ahí se vea "Próximamente". `index.html` (description y og.png) también describe el producto completo en nildu.com.
+> Con `main` en Vercel, la landing completa (precios incluidos) queda pública en nildu-vet-connect.vercel.app (con `noindex`) y dentro del JS de nildu.com, aunque ahí se vea "Próximamente". El HTML de nildu.com solo lleva "Próximamente": la descripción y og.png describen el producto, sin precios.

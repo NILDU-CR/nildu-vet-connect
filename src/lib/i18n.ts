@@ -5,36 +5,14 @@ export type Lang = "es" | "en";
 
 const esLang = (v: string | null): v is Lang => v === "es" || v === "en";
 
-// Orden: ?lang= en la URL (para compartir el enlace en inglés); el idioma de la ruta, en las páginas que tienen una
-// por idioma (/support y /accessibility abren en inglés, /soporte y /accesibilidad en español); lo elegido antes en
-// este navegador, y si no, español. El inglés solo aparece si la persona lo elige o llega por una ruta en inglés, así
-// el idioma que llega con la solicitud de demo dice algo.
+// El idioma lo dice la ruta: cada página tiene una URL por idioma (src/lib/rutas.ts), así que /en, /terms o /support
+// abren en inglés y /, /terminos o /soporte en español. Un ?lang= viejo en la URL (/?lang=en) gana: Vercel ya lo
+// redirige a la URL del idioma (vercel.json), y en local main.tsx cambia la URL a esa. Una ruta que no es de ninguna
+// página (solo en local) abre en español. El idioma no se guarda en el navegador: la URL ya lo lleva.
 export function idiomaInicial(): Lang {
   const param = new URLSearchParams(location.search).get("lang");
-  if (esLang(param)) {
-    guardarIdioma(param);
-    return param;
-  }
-  const deRuta = idiomaDeRuta(location.pathname);
-  if (deRuta) {
-    guardarIdioma(deRuta);
-    return deRuta;
-  }
-  try {
-    const guardado = localStorage.getItem("lang");
-    if (esLang(guardado)) return guardado;
-  } catch {
-    // Almacenamiento bloqueado: queda el español.
-  }
-  return "es";
-}
-
-export function guardarIdioma(lang: Lang) {
-  try {
-    localStorage.setItem("lang", lang);
-  } catch {
-    // Sin almacenamiento, la elección dura hasta recargar.
-  }
+  if (esLang(param)) return param;
+  return idiomaDeRuta(location.pathname) ?? "es";
 }
 
 export const LangContext = createContext<[Lang, (lang: Lang) => void]>(["es", () => {}]);

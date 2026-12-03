@@ -81,17 +81,19 @@ const srcSet = (versiones: Record<(typeof ANCHOS)[number], string>) => ANCHOS.ma
 const textos = {
   es: {
     titular: "Seis módulos. Una sola historia por paciente.",
-    bajada: "Agenda, expediente, facturación, inventario, tareas y reportes, conectados. Lo que registras en la consulta llega a la caja y al inventario.",
+    bajada: "Agenda, expediente clínico, facturación electrónica, inventario, tareas y reportes, conectados. Lo que registras en la consulta llega a la caja y al inventario.",
     tablist: "Módulos de Nildu",
   },
   en: {
     titular: "Six modules. One story per patient.",
-    bajada: "Schedule, records, invoicing, inventory, tasks and reports, all connected. What you record in the visit reaches the till and the inventory.",
+    bajada: "Schedule, medical records, electronic invoicing, inventory, tasks and reports, all connected. What you record in the visit reaches the till and the inventory.",
     tablist: "Nildu modules",
   },
 };
 
-type Texto = { pestana: string; titulo: string; texto: string; items: string[]; alt: string; nota?: string };
+// hacienda: lo que cumple la factura electrónica ante Hacienda (solo en Facturación). Son hechos del producto en
+// producción: cambiarlos solo si cambia el producto, y a la vez en src/lib/seo.ts (featureList) y en los llms.
+type Texto = { pestana: string; titulo: string; texto: string; items: string[]; alt: string; hacienda?: string; nota?: string };
 
 type Modulo = {
   id: string;
@@ -107,14 +109,14 @@ const modulos: Modulo[] = [
     id: "agenda",
     es: {
       pestana: "Agenda",
-      titulo: "Agenda",
+      titulo: "Agenda de citas",
       texto: "Citas por profesional y consultorio, con la disponibilidad a la vista. El cliente recibe un correo cuando creas, mueves o cancelas su cita.",
       items: ["Vistas de mes, semana y día", "Reprogramar arrastrando", "Horarios y disponibilidad por profesional", "Motivos de cita configurables"],
       alt: "Vista semanal de la agenda de Nildu, con citas de dos consultorios y dos profesionales",
     },
     en: {
       pestana: "Schedule",
-      titulo: "Schedule",
+      titulo: "Appointment schedule",
       texto: "Appointments by provider and exam room, with availability at a glance. The client gets an email when you create, move or cancel their appointment.",
       items: ["Month, week and day views", "Drag to reschedule", "Hours and availability per provider", "Configurable appointment reasons"],
       alt: "Weekly view of the Nildu schedule, with appointments in two exam rooms for two providers",
@@ -143,8 +145,10 @@ const modulos: Modulo[] = [
     id: "facturacion",
     es: {
       pestana: "Facturación",
-      titulo: "Facturación",
+      titulo: "Facturación electrónica",
       texto: "El botón Cobrar pasa la consulta a caja. Emites la factura o el tiquete electrónico ante Hacienda y el cliente recibe el XML y el PDF por correo.",
+      hacienda:
+        "Cumple la versión 4.4 de la factura electrónica de Hacienda: cada producto y servicio lleva su código CABYS, registras los pagos por SINPE Móvil y facturas en colones o en dólares con el tipo de cambio del Banco Central (BCCR).",
       items: [
         "Factura, tiquete, notas de crédito y débito",
         "Pago dividido: efectivo, tarjeta, SINPE Móvil o transferencia",
@@ -156,8 +160,10 @@ const modulos: Modulo[] = [
     },
     en: {
       pestana: "Invoicing",
-      titulo: "Invoicing",
+      titulo: "Electronic invoicing",
       texto: "The Charge button sends the visit to the till. You issue the electronic invoice or receipt with Hacienda, and the client gets the XML and PDF by email.",
+      hacienda:
+        "It meets version 4.4 of Hacienda's electronic invoicing: every product and service carries its CABYS code, you record SINPE Móvil payments, and you invoice in colones or US dollars at the Central Bank of Costa Rica (BCCR) exchange rate.",
       items: ["Invoices, receipts, credit and debit notes", "Split payment: cash, card, SINPE Móvil or transfer", "Deposits and sales on credit", "Daily totals by branch"],
       nota: "Electronic invoicing with Hacienda is only available in Costa Rica. In other countries you can invoice from Nildu, but the documents have no tax validity.",
       alt: "Order at the till with the option to issue an electronic invoice or receipt",
@@ -268,12 +274,15 @@ const ModulesSection = () => {
         </div>
 
         <div className="mt-12">
-          {/* En celular, dos filas de tres pestañas sueltas; desde 768 px, una fila de pestañas de carpeta pegadas al panel. */}
+          {/* En celular, dos filas de tres pestañas sueltas; desde 768 px, una fila de pestañas de carpeta pegadas al panel.
+              md:flex-wrap: con el tamaño de letra normal las seis caben en una fila a cualquier ancho desde 768 px; si la
+              persona agranda solo el texto (al doble, WCAG 1.4.4), las que no caben pasan a otra fila en vez de quedar
+              fuera de vista detrás de una barra de desplazamiento oculta. */}
           <div
             role="tablist"
             aria-label={t.tablist}
             onKeyDown={onKeyDown}
-            className="grid grid-cols-3 gap-2 md:flex md:gap-1 md:overflow-x-auto md:[scrollbar-width:none] md:[&::-webkit-scrollbar]:hidden"
+            className="grid grid-cols-3 gap-2 md:flex md:flex-wrap md:gap-1 md:overflow-x-auto md:[scrollbar-width:none] md:[&::-webkit-scrollbar]:hidden"
           >
             {modulos.map((m, i) => (
               <button
@@ -313,6 +322,7 @@ const ModulesSection = () => {
                     <Puntos texto={m[lang].titulo} />
                   </h3>
                   <p className="mt-3 leading-relaxed text-white/75">{m[lang].texto}</p>
+                  {m[lang].hacienda && <p className="mt-3 leading-relaxed">{m[lang].hacienda}</p>}
                   <ul role="list" className="mt-6 space-y-2">
                     {m[lang].items.map((item) => (
                       <li key={item} className="flex gap-3">
@@ -323,7 +333,9 @@ const ModulesSection = () => {
                   </ul>
                   {m[lang].nota && <p className="mt-6 rounded-md border border-white/20 px-4 py-3 text-sm leading-relaxed text-white/75">{m[lang].nota}</p>}
                 </div>
-                {m.img && <BrowserFrame src={m.img.src[lang]} srcSet={m.img.srcSet?.[lang]} sizes={m.img.srcSet && SIZES} alt={m[lang].alt} url="nildu.app" eager={false} width={m.img.width} height={m.img.height} />}
+                {/* La captura solo se monta en el panel visible: en los paneles ocultos (hidden) mediría 0×0 y Chrome avisa
+                    "Lazy-loaded images should have explicit dimensions". Igual no se descargaba hasta abrir la pestaña. */}
+                {m.img && i === activo && <BrowserFrame src={m.img.src[lang]} srcSet={m.img.srcSet?.[lang]} sizes={m.img.srcSet && SIZES} alt={m[lang].alt} url="nildu.app" eager={false} width={m.img.width} height={m.img.height} />}
               </div>
             </div>
           ))}

@@ -18,7 +18,9 @@ export type LeadFields = {
 // (null si no tocó esa sección).
 export type LeadContexto = { idioma: Lang; plan: PlanElegido | null };
 
-export type LeadResult = "ok" | "error";
+// "trampa": un bot llenó el campo trampa. El formulario muestra éxito igual, pero no es una solicitud de verdad: no
+// llega a /api/lead ni cuenta en Google Analytics.
+export type LeadResult = "ok" | "trampa" | "error";
 
 // Función de Vercel del mismo sitio (api/lead.ts); en local la sirve vite-plugins/api-lead.ts.
 const ENDPOINT = "/api/lead";
@@ -60,7 +62,7 @@ export function detallePlan(plan: PlanElegido | null, idioma: Lang): Record<stri
 export async function submitLead(fields: LeadFields, contexto: LeadContexto, fetchImpl: typeof fetch): Promise<LeadResult> {
   // Un bot llenó el campo trampa: se simula éxito para no darle pistas. El servidor también lo revisa, para los bots
   // que envían directo a /api/lead.
-  if (fields.botcheck) return "ok";
+  if (fields.botcheck) return "trampa";
   try {
     const res = await fetchImpl(ENDPOINT, {
       method: "POST",

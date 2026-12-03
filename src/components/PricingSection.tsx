@@ -91,7 +91,8 @@ const textos = {
 };
 
 const periodoBase = "rounded-full px-4 py-1.5";
-const contadorBoton = "h-9 w-9 rounded-md border border-white/30 disabled:opacity-40";
+// aria-disabled y no disabled (ver el contador): se ve igual que antes, atenuado y sin la mano del mouse.
+const contadorBoton = "h-9 w-9 rounded-md border border-white/30 aria-disabled:cursor-default aria-disabled:opacity-40";
 
 // onElegir avisa a la página el plan que la persona armó, para enviarlo con la solicitud de demo. Solo cuenta si tocó
 // el periodo, el contador o el botón de la tarjeta: los valores iniciales, sin tocar, no son una elección.
@@ -145,18 +146,33 @@ const PricingSection = ({ onElegir }: { onElegir: (plan: PlanElegido) => void })
                 {t.anualGratis}
               </button>
             </div>
-            <p className="mt-8 text-sm text-white/75">{t.cuantos}</p>
+            <p id="cuantos-usuarios" className="mt-8 text-sm text-white/75">
+              {t.cuantos}
+            </p>
             {/* El nombre de cada botón son las palabras ("Quitar un usuario"), solo para lectores de pantalla; el signo
-                que se ve no se lee. Sin aria-label, el nombre sale del contenido. */}
-            <div className="mt-3 flex items-center gap-4">
-              <button type="button" disabled={users === MIN_USERS} onClick={() => elegir(period, users - 1)} className={contadorBoton}>
+                que se ve no se lee. Sin aria-label, el nombre sale del contenido. El grupo lleva la pregunta como nombre,
+                así el lector la anuncia al entrar al contador. En el tope (1 usuario, o más de 10) el botón queda
+                aria-disabled y no disabled: un botón con el foco que pasa a disabled pierde el foco (se iba al body) y
+                quien usa teclado o lector de pantalla perdía su lugar en la página (WCAG 2.4.3). */}
+            <div role="group" aria-labelledby="cuantos-usuarios" className="mt-3 flex items-center gap-4">
+              <button
+                type="button"
+                aria-disabled={users === MIN_USERS}
+                onClick={() => users > MIN_USERS && elegir(period, users - 1)}
+                className={contadorBoton}
+              >
                 <span aria-hidden="true">−</span>
                 <span className="sr-only">{t.quitar}</span>
               </button>
               <span aria-live="polite" className="min-w-[3ch] text-center text-2xl font-semibold">
                 {volumen ? `${PLAN.maxQuotedUsers}+` : users}
               </span>
-              <button type="button" disabled={users === MAX_USERS} onClick={() => elegir(period, users + 1)} className={contadorBoton}>
+              <button
+                type="button"
+                aria-disabled={users === MAX_USERS}
+                onClick={() => users < MAX_USERS && elegir(period, users + 1)}
+                className={contadorBoton}
+              >
                 <span aria-hidden="true">+</span>
                 <span className="sr-only">{t.agregar}</span>
               </button>
@@ -231,7 +247,8 @@ const PricingSection = ({ onElegir }: { onElegir: (plan: PlanElegido) => void })
         <div className="mt-14 grid gap-6 text-sm sm:grid-cols-3">
           {t.preguntas.map((p) => (
             <div key={p.q} className="border-t border-white/15 pt-4">
-              <p className="font-semibold">{p.q}</p>
+              {/* Cada pregunta es un título (h3) bajo el de Precios: se ve como título y así también se navega por ella. */}
+              <h3 className="font-semibold">{p.q}</h3>
               <p className="mt-1 text-white/75">{p.a}</p>
             </div>
           ))}

@@ -10,6 +10,10 @@ const textos = {
         p: "¿Qué necesito para la factura electrónica?",
         r: "Tu llave criptográfica de Hacienda (archivo .p12) con su PIN, y tu usuario y contraseña de Hacienda.",
       },
+      {
+        p: "¿Sirve para veterinarias fuera de Costa Rica?",
+        r: "Sí, puedes usar Nildu desde cualquier país. La factura electrónica ante Hacienda es solo para Costa Rica: en otros países puedes facturar desde Nildu, pero los comprobantes no tienen validez fiscal.",
+      },
       { p: "¿Está disponible en otros idiomas?", r: "Sí. Por el momento, en español e inglés." },
       { p: "¿Cómo empiezo?", r: "Solicitas la demo y el equipo de Nildu configura tu veterinaria." },
     ],
@@ -21,6 +25,10 @@ const textos = {
       {
         p: "What do I need for electronic invoicing?",
         r: "Your Hacienda cryptographic key (.p12 file) with its PIN, plus your Hacienda username and password. This applies only in Costa Rica.",
+      },
+      {
+        p: "Can clinics outside Costa Rica use it?",
+        r: "Yes, you can use Nildu from any country. Electronic invoicing with Hacienda is only for Costa Rica: in other countries you can invoice from Nildu, but the documents have no tax validity.",
       },
       { p: "Is it available in other languages?", r: "Yes. For now, in Spanish and English." },
       { p: "How do I get started?", r: "Request a demo and the Nildu team sets up your clinic." },

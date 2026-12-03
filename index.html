@@ -3,8 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Nildu · Software para veterinarias</title>
-    <meta name="description" content="Expediente clínico, agenda, inventario, caja y factura electrónica para veterinarias, en un mismo sistema." />
+    <title>Nildu</title>
     <!-- Isotipo con la "N" azul marino, igual que nildu.app. El .ico (16, 32, 48 y 256 px) es el que toman Google y los
          navegadores viejos; sizes="32x32" evita que Chrome lo prefiera sobre el SVG, que pasa a "N" blanca en modo oscuro. -->
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -14,21 +13,13 @@
     <link rel="preload" href="/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/poppins-500.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/poppins-600.woff2" as="font" type="font/woff2" crossorigin />
-    <meta property="og:title" content="Nildu · Software para veterinarias" />
-    <meta property="og:description" content="La consulta, la agenda y la factura de tu veterinaria, en un mismo sistema." />
-    <meta property="og:type" content="website" />
-    <link rel="canonical" href="https://www.nildu.com/" />
-    <meta property="og:locale" content="es_CR" />
-    <meta property="og:url" content="https://www.nildu.com/" />
-    <meta property="og:image" content="https://www.nildu.com/og.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@nilduvet" />
-    <meta name="twitter:image" content="https://www.nildu.com/og.png" />
+    <!-- El título, la descripción, la URL canónica, los hreflang, Open Graph y los datos estructurados de cada página los
+         escribe el build aquí, en el HTML de cada ruta (vite-plugins/prerender.ts, con src/lib/seo.ts). -->
+    <!--nildu-seo-->
   </head>
   <body>
-    <!-- Sin JavaScript la página quedaba en blanco: un body sin nada visible. -->
+    <!-- Sin JavaScript la página quedaba en blanco: un body sin nada visible. Solo en `pnpm dev`: en el build cada ruta
+         lleva su HTML ya armado y este aviso se quita. -->
     <noscript>
       <main>
         <p>Nildu necesita JavaScript para mostrarse. Escríbenos a <a href="mailto:info@nildu.com">info@nildu.com</a>.</p>

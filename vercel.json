@@ -1,11 +1,12 @@
 {
+  "cleanUrls": true,
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-s1WytVcI3UzuT3v7mE7O3DT5cdT32zFB4llTlrzVjTU=' https://challenges.cloudflare.com; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-YU5hqMp2uApKt4KkpiB2sv1vHxavJ5CZstpgonLCwpg=' https://challenges.cloudflare.com https://www.googletagmanager.com; style-src 'self'; font-src 'self'; img-src 'self' https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://challenges.cloudflare.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; frame-src https://challenges.cloudflare.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
         },
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
         { "key": "X-Frame-Options", "value": "DENY" },
@@ -13,20 +14,25 @@
         { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
         { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }
       ]
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": { "suf": ".vercel.app" } }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
     }
   ],
   "redirects": [
     { "source": "/ayuda", "destination": "/soporte", "permanent": false },
     { "source": "/help", "destination": "/support", "permanent": false },
-    { "source": "/terms", "destination": "/terminos", "permanent": false },
-    { "source": "/privacy", "destination": "/privacidad", "permanent": false }
-  ],
-  "rewrites": [
-    { "source": "/soporte", "destination": "/index.html" },
-    { "source": "/support", "destination": "/index.html" },
-    { "source": "/accesibilidad", "destination": "/index.html" },
-    { "source": "/accessibility", "destination": "/index.html" },
-    { "source": "/terminos", "destination": "/index.html" },
-    { "source": "/privacidad", "destination": "/index.html" }
+    { "source": "/", "has": [{ "type": "query", "key": "lang", "value": "en" }], "destination": "/en", "permanent": true },
+    { "source": "/terminos", "has": [{ "type": "query", "key": "lang", "value": "en" }], "destination": "/terms", "permanent": true },
+    { "source": "/privacidad", "has": [{ "type": "query", "key": "lang", "value": "en" }], "destination": "/privacy", "permanent": true },
+    { "source": "/soporte", "has": [{ "type": "query", "key": "lang", "value": "en" }], "destination": "/support", "permanent": true },
+    { "source": "/accesibilidad", "has": [{ "type": "query", "key": "lang", "value": "en" }], "destination": "/accessibility", "permanent": true },
+    { "source": "/en", "has": [{ "type": "query", "key": "lang", "value": "es" }], "destination": "/", "permanent": true },
+    { "source": "/terms", "has": [{ "type": "query", "key": "lang", "value": "es" }], "destination": "/terminos", "permanent": true },
+    { "source": "/privacy", "has": [{ "type": "query", "key": "lang", "value": "es" }], "destination": "/privacidad", "permanent": true },
+    { "source": "/support", "has": [{ "type": "query", "key": "lang", "value": "es" }], "destination": "/soporte", "permanent": true },
+    { "source": "/accessibility", "has": [{ "type": "query", "key": "lang", "value": "es" }], "destination": "/accesibilidad", "permanent": true }
   ]
 }

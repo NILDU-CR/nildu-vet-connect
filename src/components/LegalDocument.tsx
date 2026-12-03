@@ -107,7 +107,7 @@ const LegalDocument = ({ documento }: { documento: Record<Lang, Documento> }) =>
   const t = etiquetas[lang];
 
   return (
-    <PageShell title={titulo}>
+    <PageShell>
       <article lang={lang} className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         {lang === "en" && <p className="mb-8 rounded-md border border-line bg-mist px-4 py-3 text-sm leading-relaxed text-ink">{avisoTraduccion}</p>}
         <h1 className="text-4xl font-semibold tracking-tight">{titulo}</h1>
