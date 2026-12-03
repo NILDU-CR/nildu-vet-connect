@@ -2,28 +2,45 @@ import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { useLang } from "@/lib/i18n";
 
+type TurnstileOpciones = {
+  sitekey: string;
+  language: string;
+  theme: "light";
+  size: "flexible" | "compact";
+  callback: (token: string) => void;
+  "expired-callback": () => void;
+  "timeout-callback": () => void;
+  "error-callback": () => void;
+};
+
 declare global {
   interface Window {
-    hcaptcha?: { render: (el: HTMLElement, opts: Record<string, unknown>) => string };
-    onHCaptchaLoad?: () => void;
+    turnstile?: { render: (el: HTMLElement, opts: TurnstileOpciones) => string; remove: (id: string) => void };
+    onTurnstileLoad?: () => void;
   }
 }
 
-// Llave pública que Web3Forms da a las cuentas gratis; Web3Forms valida el token del lado del servidor.
-const SITEKEY = "50b2fe65-b00b-4b9e-ad62-3ba471098be2";
+// Verificación con Cloudflare Turnstile: sin imágenes ni rompecabezas; en modo Managed casi siempre pasa sola y, si
+// Cloudflare duda, pide marcar una casilla que se puede usar con teclado y lector de pantalla.
+// Widget "Nildu landing - demo form" en la cuenta de Cloudflare de Nildu, para nildu.com, www.nildu.com y
+// nildu-vet-connect.vercel.app. La llave del sitio es pública; la secreta está en Vercel (TURNSTILE_SECRET_KEY) y con
+// ella la función /api/lead verifica el token. En localhost el widget real no carga, así que se usa la llave de prueba
+// de Cloudflare, que siempre pasa (developers.cloudflare.com/turnstile/troubleshooting/testing/); el servidor de
+// desarrollo usa la secreta de prueba que la acepta (vite-plugins/api-lead.ts).
+const SITEKEY = ["localhost", "127.0.0.1"].includes(location.hostname) ? "1x00000000000000000000AA" : "0x4AAAAAAGawQD7CpKSlPkL4";
 
 let ready: Promise<void> | null = null;
 
-// El script de hCaptcha se carga una sola vez, la primera vez que se monta el widget.
-function loadHCaptcha(): Promise<void> {
+// El script de Turnstile se carga una sola vez, la primera vez que se monta el widget.
+function cargarTurnstile(): Promise<void> {
   ready ??= new Promise((resolve, reject) => {
-    window.onHCaptchaLoad = () => resolve();
+    window.onTurnstileLoad = () => resolve();
     const script = document.createElement("script");
-    script.src = "https://js.hcaptcha.com/1/api.js?render=explicit&onload=onHCaptchaLoad";
+    script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
     script.async = true;
     script.onerror = () => {
       ready = null;
-      reject(new Error("hCaptcha no cargó"));
+      reject(new Error("Turnstile no cargó"));
     };
     document.head.appendChild(script);
   });
@@ -40,16 +57,20 @@ const Captcha = ({ onToken, fallback }: CaptchaProps) => {
 
   useEffect(() => {
     let alive = true;
-    loadHCaptcha().then(
+    let widget: string | undefined;
+    cargarTurnstile().then(
       () => {
-        if (!alive || !box.current || !window.hcaptcha) return;
-        window.hcaptcha.render(box.current, {
+        if (!alive || !box.current || !window.turnstile) return;
+        widget = window.turnstile.render(box.current, {
           sitekey: SITEKEY,
-          hl: lang,
-          // El widget normal mide 303 px; en pantallas angostas se usa el compacto.
-          size: box.current.offsetWidth < 303 ? "compact" : "normal",
+          language: lang,
+          theme: "light",
+          // flexible ocupa el ancho del formulario (mínimo 300 px); en pantallas más angostas se usa el compacto.
+          size: box.current.offsetWidth < 300 ? "compact" : "flexible",
           callback: onToken,
+          // Sin token válido no se envía: el formulario pide completar la verificación.
           "expired-callback": () => onToken(""),
+          "timeout-callback": () => onToken(""),
           "error-callback": () => onToken(""),
         });
       },
@@ -57,11 +78,13 @@ const Captcha = ({ onToken, fallback }: CaptchaProps) => {
     );
     return () => {
       alive = false;
+      if (widget) window.turnstile?.remove(widget);
     };
   }, [onToken, lang]);
 
   if (failed) return <p className="text-sm text-ink">{fallback}</p>;
-  return <div ref={box} className="min-h-[78px]" />;
+  // Alto del widget normal de Turnstile, para que el botón no salte cuando aparece.
+  return <div ref={box} className="min-h-[65px]" />;
 };
 
 export default Captcha;

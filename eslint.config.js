@@ -20,4 +20,9 @@ export default defineConfig(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  // Lo que corre en Node.js y no en el navegador: la función de Vercel, su lógica y la configuración de Vite.
+  {
+    files: ["api/**/*.ts", "src/server/**/*.ts", "vite-plugins/**/*.ts", "vite.config.ts"],
+    languageOptions: { globals: globals.node },
+  },
 );

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { ChangeEvent, FormEvent, ReactNode } from "react";
+import type { ChangeEvent, FocusEvent, FormEvent, ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { correoInfo, telefonoWhatsApp, whatsappUrl } from "@/lib/contact";
 import { countryOptions } from "@/lib/countries";
@@ -21,7 +21,6 @@ type Errores = Partial<Record<Campo, AvisoCampo>>;
 
 // El país arranca en Costa Rica, el mercado principal; el valor es el nombre en español, como en countryOptions.
 const inicial: LeadFields = { nombre: "", apellido: "", correo: "", telefono: "", veterinaria: "", pais: "Costa Rica", botcheck: "", captcha: "" };
-const accessKey = import.meta.env.VITE_WEB3FORMS_KEY ?? "";
 
 // py-0.5: el enlace mide al menos 24 px de alto (WCAG 2.5.8) sin mover el texto que lo rodea.
 const enlace = "py-0.5 font-medium text-brand underline underline-offset-2";
@@ -43,7 +42,6 @@ const textos = {
       </>
     ),
     ok: "¡Listo! Has enviado tu solicitud. El equipo de Nildu te contactará pronto.",
-    sinLlave: "Para solicitar una demo,",
     sinCaptcha: "Completa la verificación antes de enviar.",
     error: "¡Ups! No se pudo enviar. Para no perder tu solicitud,",
     captchaFallo: "No se pudo cargar la verificación. Puedes",
@@ -71,7 +69,6 @@ const textos = {
       </>
     ),
     ok: "Done! Your request has been sent. The Nildu team will contact you soon.",
-    sinLlave: "To request a demo,",
     sinCaptcha: "Complete the verification before sending.",
     error: "Oops! It couldn't be sent. So your request isn't lost,",
     captchaFallo: "The verification couldn't load. You can",
@@ -109,10 +106,15 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
   const [values, setValues] = useState<LeadFields>(inicial);
   const [status, setStatus] = useState<Status>("idle");
   const [captcha, setCaptcha] = useState("");
-  // Cada token de hCaptcha sirve una sola vez: tras un error se vuelve a montar el widget.
+  // Cada token de Turnstile sirve una sola vez: tras un error se vuelve a montar el widget.
   const [captchaKey, setCaptchaKey] = useState(0);
-  // hCaptcha pesa ~100 KB: se carga cuando la persona entra al formulario, no con la página.
+  // Turnstile es un script de terceros: se carga cuando la persona entra al formulario, no con la página.
   const [enUso, setEnUso] = useState(false);
+  // Solo los campos lo activan. Con el botón, su caja aparecía arriba de él al presionarlo, lo corría hacia abajo y el
+  // primer clic se perdía; ahora ese clic envía, los avisos llevan el foco al primer campo y ahí aparece.
+  const alEnfocar = (e: FocusEvent<HTMLFormElement>) => {
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) setEnUso(true);
+  };
   const okRef = useRef<HTMLParagraphElement>(null);
   const [lang] = useLang();
   const t = textos[lang];
@@ -215,11 +217,13 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
     }
     setErrores({});
     if (!captcha) {
+      // Por si la verificación todavía no estaba en pantalla (campos llenados sin pasar por ellos).
+      setEnUso(true);
       setStatus("sin-captcha");
       return;
     }
     setStatus("sending");
-    const result = await submitLead({ ...values, captcha }, { idioma: lang, plan }, accessKey, fetch);
+    const result = await submitLead({ ...values, captcha }, { idioma: lang, plan }, fetch);
     if (result === "ok") {
       setValues(inicial);
       setStatus("ok");
@@ -261,12 +265,8 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
           <p ref={okRef} tabIndex={-1} role="status" className="self-start rounded-lg border border-line bg-white p-6 focus:outline-hidden">
             {t.ok}
           </p>
-        ) : !accessKey ? (
-          <p className="self-start rounded-lg border border-line bg-white p-6">
-            {t.sinLlave} {escribe}.
-          </p>
         ) : (
-          <form noValidate onSubmit={onSubmit} onFocus={() => setEnUso(true)} className="grid gap-4 rounded-lg border border-line bg-white p-6">
+          <form noValidate onSubmit={onSubmit} onFocus={alEnfocar} className="grid gap-4 rounded-lg border border-line bg-white p-6">
             {/* Dos campos por fila solo si el formulario tiene espacio: en celular va uno por fila, y entre 768 y 1023 px
                 el formulario comparte el ancho con el texto y también va uno por fila. */}
             <div className={filaDoble}>{filaNombre.map(campo)}</div>

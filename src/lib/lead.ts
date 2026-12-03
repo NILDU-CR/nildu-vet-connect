@@ -10,7 +10,7 @@ export type LeadFields = {
   veterinaria: string;
   pais: string;
   botcheck: string;
-  // Token de hCaptcha; Web3Forms lo valida.
+  // Token de Cloudflare Turnstile; la función /api/lead lo verifica con la llave secreta.
   captcha: string;
 };
 
@@ -18,24 +18,48 @@ export type LeadFields = {
 // (null si no tocó esa sección).
 export type LeadContexto = { idioma: Lang; plan: PlanElegido | null };
 
-export type LeadResult = "ok" | "error" | "no-key";
+export type LeadResult = "ok" | "error";
 
-const ENDPOINT = "https://api.web3forms.com/submit";
+// Función de Vercel del mismo sitio (api/lead.ts); en local la sirve vite-plugins/api-lead.ts.
+const ENDPOINT = "/api/lead";
 
-// El correo lo lee el equipo de Nildu: va en español aunque la persona viera la página en inglés.
-export function detallePlan(plan: PlanElegido | null): Record<string, string> {
-  if (!plan) return { plan: "No eligió plan en la sección de precios" };
+// Los textos del plan, en el idioma en que la persona veía la página: así el equipo ve en la lista lo mismo que ella
+// vio en Precios (y el mismo idioma en que conviene contestarle).
+const TEXTOS_PLAN = {
+  es: {
+    sinPlan: "No eligió plan en la sección de precios",
+    anual: "Anual",
+    mensual: "Mensual",
+    masDe: `Más de ${PLAN.maxQuotedUsers}`,
+    volumen: "Precio por volumen (pide propuesta)",
+    total: (monto: string, anual: boolean) => `${monto} ${anual ? "al año" : "al mes"}, IVA incluido`,
+  },
+  en: {
+    sinPlan: "Did not choose a plan in the pricing section",
+    anual: "Annual",
+    mensual: "Monthly",
+    masDe: `More than ${PLAN.maxQuotedUsers}`,
+    volumen: "Volume pricing (asks for a proposal)",
+    total: (monto: string, anual: boolean) => `${monto} ${anual ? "per year" : "per month"}, VAT included`,
+  },
+} satisfies Record<Lang, unknown>;
+
+// El plan va como texto listo para leer. Es la única parte que sabe de precios; el servidor solo guarda estos textos.
+export function detallePlan(plan: PlanElegido | null, idioma: Lang): Record<string, string> {
+  const t = TEXTOS_PLAN[idioma];
+  if (!plan) return { plan: t.sinPlan };
   const anual = plan.period === "anual";
-  const periodo = anual ? "Anual" : "Mensual";
-  if (isVolume(plan.users)) return { plan: periodo, usuarios: `Más de ${PLAN.maxQuotedUsers}`, total: "Precio por volumen (pide propuesta)" };
+  const periodo = anual ? t.anual : t.mensual;
+  if (isVolume(plan.users)) return { plan: periodo, usuarios: t.masDe, total: t.volumen };
   const q = quote(plan.users, plan.period);
-  return { plan: periodo, usuarios: String(plan.users), total: `${formatUsd(q.total)} ${anual ? "al año" : "al mes"}, IVA incluido` };
+  return { plan: periodo, usuarios: String(plan.users), total: t.total(formatUsd(q.total), anual) };
 }
 
-// Envía la solicitud de demo a Web3Forms, que la reenvía al correo de la cuenta (hoy root@nildu.com).
-export async function submitLead(fields: LeadFields, contexto: LeadContexto, accessKey: string, fetchImpl: typeof fetch): Promise<LeadResult> {
-  if (!accessKey) return "no-key";
-  // Un bot llenó el campo trampa: se simula éxito para no darle pistas.
+// Envía la solicitud de demo a /api/lead, que la guarda en la lista "Leads" de SharePoint y la avisa por correo a
+// info@nildu.com.
+export async function submitLead(fields: LeadFields, contexto: LeadContexto, fetchImpl: typeof fetch): Promise<LeadResult> {
+  // Un bot llenó el campo trampa: se simula éxito para no darle pistas. El servidor también lo revisa, para los bots
+  // que envían directo a /api/lead.
   if (fields.botcheck) return "ok";
   try {
     const res = await fetchImpl(ENDPOINT, {
@@ -43,22 +67,19 @@ export async function submitLead(fields: LeadFields, contexto: LeadContexto, acc
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       signal: AbortSignal.timeout(15000),
       body: JSON.stringify({
-        access_key: accessKey,
-        subject: `Solicitud de demo — ${fields.veterinaria}`,
-        from_name: "Landing Nildu",
         nombre: fields.nombre,
         apellido: fields.apellido,
-        email: fields.correo,
+        correo: fields.correo,
         telefono: fields.telefono,
         veterinaria: fields.veterinaria,
         pais: fields.pais,
-        idioma: contexto.idioma === "en" ? "Inglés" : "Español",
-        ...detallePlan(contexto.plan),
-        "h-captcha-response": fields.captcha,
+        idioma: contexto.idioma,
+        ...detallePlan(contexto.plan, contexto.idioma),
+        turnstile: fields.captcha,
       }),
     });
-    const data = (await res.json()) as { success?: boolean };
-    return res.ok && data.success === true ? "ok" : "error";
+    const data = (await res.json()) as { ok?: boolean };
+    return res.ok && data.ok === true ? "ok" : "error";
   } catch {
     return "error";
   }

@@ -7,15 +7,15 @@ import type { Lang } from "@/lib/i18n";
 
 // Declaración de accesibilidad de www.nildu.com, con la estructura del generador de declaraciones del W3C
 // (https://www.w3.org/WAI/planning/statements/generator/). El estado es "parcialmente conforme" con WCAG 2.2 AA
-// porque falta la auditoría completa (con lector de pantalla) y queda la limitación de hCaptcha, de un tercero. No
-// cambiarlo, ni mostrar el logo de conformidad del W3C (va en el pie, ver Footer.tsx), hasta que el sitio cumpla de
-// verdad: eso lo decide el dueño del sitio. Al corregir o encontrar una limitación, cambiarla en los dos idiomas y
-// cambiar REVISION. Las dos versiones deben decir lo mismo, sección por sección. El portal (nildu.app) no está
-// cubierto por esta declaración.
+// porque falta la auditoría completa (con lector de pantalla) y el formulario de demo usa una verificación de un
+// tercero, Cloudflare Turnstile (descrita en "Contenido de terceros"). No cambiarlo, ni mostrar el logo de conformidad
+// del W3C (va en el pie, ver Footer.tsx), hasta que el sitio cumpla de verdad: eso lo decide el dueño del sitio. Al
+// corregir o encontrar una limitación, cambiarla en los dos idiomas y cambiar REVISION. Las dos versiones deben decir
+// lo mismo, sección por sección. El portal (nildu.app) no está cubierto por esta declaración.
 
 // Fecha de la última revisión (AAAA-MM-DD). Se muestra con el formato de cada idioma: "30 de noviembre de 2026",
 // "November 30, 2026".
-const REVISION = "2026-12-01";
+const REVISION = "2026-12-02";
 
 const fechaRevision = (lang: Lang) =>
   new Intl.DateTimeFormat(lang === "es" ? "es-CR" : "en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
@@ -90,8 +90,8 @@ const textos = {
     terceros: "Contenido de terceros",
     captcha: (correo: ReactNode) => (
       <>
-        El formulario para solicitar una demo usa una verificación de hCaptcha, un servicio de terceros que no controlamos. Si prefieres no
-        usarla, pide tu demo escribiendo a {correo}, el mismo correo que aparece junto al formulario.
+        El formulario para solicitar una demo usa Cloudflare Turnstile, una verificación automática de un tercero, sin imágenes ni
+        rompecabezas. Si prefieres no usarla, pide tu demo escribiendo a {correo}, el mismo correo que aparece junto al formulario.
       </>
     ),
     contacto:
@@ -168,8 +168,8 @@ const textos = {
     terceros: "Third-party content",
     captcha: (correo: ReactNode) => (
       <>
-        The demo request form uses an hCaptcha check, a third-party service we don't control. If you'd rather not use it, request your demo by
-        writing to {correo}, the same address shown next to the form.
+        The demo request form uses Cloudflare Turnstile, an automatic check by a third party, with no images or puzzles. If you'd rather not
+        use it, request your demo by writing to {correo}, the same address shown next to the form.
       </>
     ),
     contacto:
