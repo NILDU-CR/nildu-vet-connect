@@ -284,7 +284,8 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
             {t.ok}
           </p>
         ) : (
-          <form noValidate onSubmit={onSubmit} onFocus={alEnfocar} className="grid gap-4 rounded-lg border border-line bg-white p-6">
+          <form noValidate onSubmit={onSubmit} onFocus={alEnfocar} className="relative grid gap-4 rounded-lg border border-line bg-white p-6">
+            {/* relative: la caja invisible de Turnstile (Captcha.tsx) se posiciona sobre el formulario, fuera de la cuadrícula. */}
             {/* Dos campos por fila solo si el formulario tiene espacio: en celular va uno por fila, y entre 768 y 1023 px
                 el formulario comparte el ancho con el texto y también va uno por fila. */}
             <div className={filaDoble}>{filaNombre.map(campo)}</div>

@@ -87,9 +87,11 @@ const Captcha = ({ onToken, fallback }: CaptchaProps) => {
   }, [onToken, lang]);
 
   if (failed) return <p className="text-sm text-ink">{fallback}</p>;
-  // Sin alto reservado: en modo Invisible Turnstile no muestra nada. Si el widget volviera a un modo visible, aquí iba
-  // min-h-[65px] para que el botón no saltara al aparecer el recuadro.
-  return <div ref={box} />;
+  // Fuera del flujo (absolute, sobre el formulario, que es relative): en modo Invisible Turnstile no muestra nada, pero
+  // como fila de la cuadrícula del formulario la caja vacía sumaba otro gap-4 y el aviso y el botón bajaban 16 px al
+  // empezar a llenarlo. Si el widget volviera a un modo visible, quitar absolute y poner min-h-[65px], para que el
+  // recuadro ocupe su lugar y el botón no salte al aparecer.
+  return <div ref={box} className="absolute inset-x-0 top-0" />;
 };
 
 export default Captcha;
