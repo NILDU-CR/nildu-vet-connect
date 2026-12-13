@@ -12,7 +12,7 @@ export const correoAccesibilidad: Record<Lang, string> = { es: "accesibilidad@ni
 export const paginaAccesibilidad: Record<Lang, string> = PAGINAS.accesibilidad;
 // La página de soporte, que el menú y el pie enlazan con la ruta en el idioma de la página, igual que el correo.
 export const paginaSoporte: Record<Lang, string> = PAGINAS.soporte;
-export const telefonoWhatsApp = "+506 8920 5444";
+export const telefonoWhatsApp = "+506 8788 0772";
 
 // Los perfiles de Nildu en redes sociales: los enlaza el pie y los declaran los datos estructurados (sameAs, en
 // src/lib/seo.ts). La cuenta de X es también la de twitter:site.
@@ -23,4 +23,4 @@ export const redesSociales = {
   x: "https://x.com/nilduvet",
 } as const;
 
-export const whatsappUrl = (texto: string) => "https://wa.me/50689205444?text=" + encodeURIComponent(texto);
+export const whatsappUrl = (texto: string) => "https://wa.me/50687880772?text=" + encodeURIComponent(texto);
