@@ -37,7 +37,7 @@ const MAX_CAMPO = 200;
 
 const textos = {
   es: {
-    titulo: "Solicita una demo",
+    titulo: "Solicita una demo.",
     texto: "Completa el formulario (todos los campos son obligatorios) y el equipo de Nildu te contactará para mostrarte el sistema. Si prefieres, escríbenos directo:",
     campos: { nombre: "Nombre", apellido: "Apellido", correo: "Correo", telefono: "Teléfono", veterinaria: "Nombre de la veterinaria", pais: "País" },
     eligePais: "Selecciona un país",
@@ -58,15 +58,15 @@ const textos = {
     acepto: "Al solicitar tu demo, aceptas la",
     politica: "política de privacidad",
     aceptoFin: "y que Nildu use tus datos para contactarte.",
-    ejemploCorreo: "correo@vet.com",
+    ejemploCorreo: "correo@nildu.com",
     aviso: {
       vacio: "Completa este campo.",
-      correo: "Escribe un correo válido, por ejemplo correo@vet.com.",
+      correo: "Escribe un correo válido, por ejemplo correo@nildu.com.",
       pais: "Selecciona un país.",
     },
   },
   en: {
-    titulo: "Request a demo",
+    titulo: "Request a demo.",
     texto: "Fill in the form (all fields are required) and the Nildu team will contact you to show you the system. Or write to us directly:",
     campos: { nombre: "First name", apellido: "Last name", correo: "Email", telefono: "Phone", veterinaria: "Veterinary clinic name", pais: "Country" },
     eligePais: "Select a country",
@@ -85,10 +85,10 @@ const textos = {
     acepto: "By requesting your demo, you accept the",
     politica: "privacy policy",
     aceptoFin: "and agree that Nildu may use your data to contact you.",
-    ejemploCorreo: "name@vet.com",
+    ejemploCorreo: "name@nildu.com",
     aviso: {
       vacio: "Please fill in this field.",
-      correo: "Enter a valid email, for example name@vet.com.",
+      correo: "Enter a valid email, for example name@nildu.com.",
       pais: "Select a country.",
     },
   },

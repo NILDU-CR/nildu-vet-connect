@@ -111,7 +111,7 @@ const seccionesEs: Seccion[] = [
     titulo: "9. Seguridad de la información",
     contenido: [
       "Nildu protege la información con medidas técnicas y administrativas: conexiones cifradas, cuentas individuales con permisos por rol, bloqueo tras varios intentos fallidos de inicio de sesión, copias de seguridad y registro de accesos. El detalle está en la sección 3 de la [política de privacidad](/privacidad).",
-      "El suscriptor y sus usuarios son responsables de su parte: usar contraseñas seguras, dar a cada usuario solo los permisos que necesita, desactivar a quien ya no trabaja con la veterinaria y proteger los equipos desde los que entran a Nildu.",
+      "El suscriptor y sus usuarios son responsables de su parte: usar contraseñas seguras, dar a cada usuario solo los permisos que necesita, desactivar a quien ya no trabaja con la veterinaria y proteger los equipos desde los que ingresan a Nildu.",
     ],
   },
   {
@@ -122,7 +122,7 @@ const seccionesEs: Seccion[] = [
         lista: [
           "actividades ilegales o para registrar datos de personas sin su consentimiento;",
           "enviar correo no deseado;",
-          "intentar entrar a la cuenta de otra veterinaria o saltarte los controles de acceso;",
+          "intentar ingresar a la cuenta de otra veterinaria o saltarte los controles de acceso;",
           "hacer pruebas de vulnerabilidad, cargar código malicioso o sobrecargar el servicio sin autorización escrita de Nildu;",
           "copiar, descompilar o revender el software.",
         ],
@@ -377,14 +377,14 @@ const seccionesEn: Seccion[] = [
 const documento: Record<Lang, Documento> = {
   es: {
     titulo: "Términos y condiciones del servicio",
-    actualizado: "3 de diciembre de 2026",
+    actualizado: "14 de diciembre de 2026",
     intro: [
       "Estos términos regulan el uso de Nildu, el software para veterinarias. Al crear una cuenta o usar Nildu, el suscriptor y sus usuarios aceptan estos términos y sus actualizaciones futuras, que Nildu publicará en esta página.",    ],
     secciones: seccionesEs,
   },
   en: {
     titulo: "Terms and Conditions of Service",
-    actualizado: "December 3, 2026",
+    actualizado: "December 14, 2026",
     intro: [
       "These terms govern the use of Nildu, the software for veterinary clinics. By creating an account or using Nildu, the subscriber and their users accept these terms and their future updates, which Nildu will publish on this page.",    ],
     secciones: seccionesEn,

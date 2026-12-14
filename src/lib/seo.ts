@@ -61,7 +61,7 @@ export const METADATOS: Record<Vista, Record<Lang, Metadatos>> = {
   soporte: {
     es: {
       titulo: "Soporte · Nildu",
-      descripcion: "¿Tienes una duda o algo no funciona como esperabas? Escribe al equipo de Nildu por WhatsApp o por correo, o entra a tu veterinaria en nildu.app.",
+      descripcion: "¿Tienes una duda o algo no funciona como esperabas? Escribe al equipo de Nildu por WhatsApp o por correo, o ingresa a tu veterinaria en nildu.app.",
     },
     en: {
       titulo: "Support · Nildu",

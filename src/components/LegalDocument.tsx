@@ -1,6 +1,7 @@
 import { useLang } from "@/lib/i18n";
 import type { Lang } from "@/lib/i18n";
 import { AvisoCorreo } from "./Avisos";
+import Indice from "./Indice";
 import PageShell from "./PageShell";
 
 // Un bloque de una sección: un párrafo, una lista o una tabla (proveedores, plazos de conservación).
@@ -10,8 +11,8 @@ export type Seccion = { titulo: string; contenido: Bloque[] };
 export type Documento = { titulo: string; actualizado: string; intro: string[]; secciones: Seccion[] };
 
 const etiquetas = {
-  es: { actualizado: "Última actualización", contenido: "Contenido" },
-  en: { actualizado: "Last updated", contenido: "Contents" },
+  es: { actualizado: "Última actualización" },
+  en: { actualizado: "Last updated" },
 };
 
 // La versión en inglés es una traducción de referencia: el texto que vale es el español.
@@ -119,20 +120,7 @@ const LegalDocument = ({ documento }: { documento: Record<Lang, Documento> }) =>
             <Texto texto={p} />
           </p>
         ))}
-        <nav aria-label={t.contenido} className="mt-10 rounded-lg border border-line bg-mist p-5">
-          <p className="text-sm font-semibold">{t.contenido}</p>
-          {/* En dos columnas el índice se lee hacia abajo (1, 2, 3… en la primera), no por filas; break-inside-avoid
-              evita que un título largo quede partido entre las dos columnas. */}
-          <ol role="list" className="mt-3 gap-x-6 text-sm sm:columns-2">
-            {secciones.map((s, i) => (
-              <li key={s.titulo} className="mb-1.5 break-inside-avoid">
-                <a href={`#${idSeccion(i)}`} className="py-0.5 text-ink hover:text-brand">
-                  {s.titulo}
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
+        <Indice secciones={secciones.map((s, i) => ({ id: idSeccion(i), titulo: s.titulo }))} />
         {secciones.map((s, i) => (
           <section key={s.titulo} id={idSeccion(i)} aria-labelledby={`${idSeccion(i)}-titulo`} className="mt-12 scroll-mt-6">
             <h2 id={`${idSeccion(i)}-titulo`} className="text-xl font-semibold">

@@ -10,15 +10,17 @@ const tarjeta = "block rounded-lg border border-line bg-white p-6 hover:border-n
 const textos = {
   es: {
     titulo: "Soporte",
-    texto: "¿Tienes una duda o algo no funciona como esperabas? Escribe al equipo de Nildu por el canal que prefieras.",
+    pregunta: "¿Tienes una duda o algo no funciona como esperabas?",
+    texto: "Escribe al equipo de Nildu por el canal que prefieras.",
     waTexto: "Hola, necesito ayuda con Nildu.",
     correo: "Correo",
     entrar: "Iniciar sesión",
-    entrarTexto: "Entra a tu veterinaria en nildu.app",
+    entrarTexto: "Ingresa a tu veterinaria en nildu.app",
   },
   en: {
     titulo: "Support",
-    texto: "Have a question or is something not working as expected? Write to the Nildu team on whichever channel you prefer.",
+    pregunta: "Have a question or is something not working as expected?",
+    texto: "Write to the Nildu team on whichever channel you prefer.",
     waTexto: "Hi, I need help with Nildu.",
     correo: "Email",
     entrar: "Log in",
@@ -35,7 +37,10 @@ const Soporte = () => {
       <section className="bg-mist py-16">
         <div className="mx-auto max-w-page px-4 sm:px-6">
           <h1 className="text-4xl font-semibold tracking-tight">{t.titulo}</h1>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink">{t.texto}</p>
+          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink">
+            {t.pregunta} <br />
+            {t.texto}
+          </p>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {/* Los glifos (@, →) son contenido generado sin texto alternativo (clase glifo en src/index.css). Las
                 tarjetas que salen de la página avisan, solo para lectores de pantalla, qué abren. */}

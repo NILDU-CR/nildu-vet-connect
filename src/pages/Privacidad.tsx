@@ -3,19 +3,19 @@ import type { Documento, Seccion } from "@/components/LegalDocument";
 import { correoSoporte } from "@/lib/contact";
 import type { Lang } from "@/lib/i18n";
 
-// Borrador sin revisión legal (2026-11-23; las secciones 6, Google Analytics, y 7, Cloudflare Turnstile, se agregaron el
-// 2026-12-02, y la 8, cookies y datos en el navegador, el 2026-12-03). Antes de publicarlo debe revisarlo un abogado.
+// Borrador sin revisión legal (2026-11-23; la sección 6, cookies y herramientas del sitio, resume desde el 2026-12-14 las
+// tres que había sobre Google Analytics, Turnstile y cookies). Antes de publicarlo debe revisarlo un abogado.
 // Versión resumida: el acuerdo con cada veterinaria sobre los datos de sus clientes está en la sección 6 de los
 // términos. Lo que dice sale del código de Nildu (rama dev) y de la Ley 8968 y su Reglamento 37554-JP; si cambia una
 // medida de seguridad, el acceso del soporte o un criterio de conservación, hay que revisar las secciones 3 y 4 y,
 // en los términos, las secciones 6, 7, 9 y 16, que dicen lo mismo.
-// La sección 6 describe la propiedad "Nildu landing" de Google Analytics y src/lib/analytics.ts: si cambia la
-// retención (14 meses), se activa Google Signals o alguna función publicitaria, o cambia lo que se envía a Google, hay
-// que revisarla; la 7 describe src/components/Captcha.tsx y la verificación del token en src/server/lead.ts. La 8 dice
-// todo lo que el sitio guarda en el navegador: las cookies de Google Analytics (solo en nildu.com y www.nildu.com y desde
-// el lanzamiento, src/lib/analytics.ts) y lo que pueda guardar Turnstile en su marco; el sitio no usa localStorage ni
-// sessionStorage (el idioma va en la URL, src/lib/rutas.ts). Si el código empieza a guardar algo, hay que agregarlo
-// ahí. Las tres van antes de "Cambios a esta política" para no mover las secciones 3 y 4, que citan los términos.
+// La sección 6 es corta a propósito, para que la entienda cualquiera, pero no se puede quitar: los términos de Google
+// Analytics exigen avisar que se usa, que guarda cookies y cómo trata los datos (sirve el enlace a Google), y Cloudflare
+// exige citar el anexo de privacidad de Turnstile para usarlo en modo invisible. Describe la propiedad "Nildu landing" y
+// src/lib/analytics.ts, y src/components/Captcha.tsx con src/server/lead.ts: revisarla si cambia la retención (14 meses),
+// si se activa Google Signals o alguna función publicitaria, si cambia lo que se envía a Google o si el sitio empieza a
+// guardar algo más en el navegador. Va antes de "Cambios a esta política" para no mover las secciones 3 y 4, que citan
+// los términos.
 // El texto que vale es el español; la versión en inglés es una traducción de referencia y debe decir lo mismo,
 // sección por sección.
 
@@ -92,54 +92,20 @@ const seccionesEs: Seccion[] = [
     ],
   },
   {
-    titulo: "6. Google Analytics en este sitio web",
+    titulo: "6. Cookies y herramientas de este sitio web",
     contenido: [
-      "Este sitio web (www.nildu.com) usa Google Analytics, un servicio de Google LLC, para entender cómo lo usan quienes lo visitan y mejorarlo: qué páginas se ven más, cómo llegan a ellas y qué partes funcionan mejor. Esta sección se refiere solo a este sitio web.",
-      "Google Analytics recopila:",
+      "Este sitio web (www.nildu.com) usa dos herramientas de otras empresas:",
       {
         lista: [
-          "Cómo usas el sitio: las páginas que visitas, desde dónde llegaste, cuánto tiempo te quedas, hasta dónde te desplazas, los enlaces a otros sitios que abres y si empiezas a llenar el formulario de demo y lo envías (sin su contenido).",
-          "Tu dispositivo y tu navegador: tipo de dispositivo, sistema operativo, navegador, idioma y tamaño de pantalla.",
-          "Tu ubicación aproximada (país, región o ciudad), que Google calcula a partir de tu dirección IP. Google Analytics no guarda la dirección IP.",
+          "Google Analytics, para saber cuántas personas visitan el sitio y qué páginas ven. Guarda cookies en tu navegador y conserva los datos de cada visita durante 14 meses. Nildu no le envía tu nombre, tu correo ni lo que escribes en el formulario. Más información: [cómo usa Google estos datos](https://policies.google.com/technologies/partner-sites).",
+          "Cloudflare Turnstile, para proteger el formulario de demo contra envíos automáticos. Revisa datos técnicos, como tu dirección IP y tu navegador, sin que tengas que hacer nada. Más información: [privacidad de Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/).",
         ],
       },
-      "Para reconocer tu navegador de una visita a otra, Google Analytics guarda en él cookies de este sitio, como _ga y _ga_09E8Q9LN72, que duran hasta dos años si no las borras. Llevan un identificador al azar, no tu nombre ni tu correo.",
-      "Nildu no envía a Google tu nombre, tu correo, tu teléfono, el nombre de tu veterinaria ni nada de lo que escribes en el formulario. Cuando envías una solicitud de demo, Google Analytics solo registra que se envió, con el plan que armaste en Precios (periodo, número de usuarios y monto) y el idioma de la página.",
-      "Google trata estos datos como proveedor de Nildu y puede hacerlo en servidores en Estados Unidos y en otros países. Nildu no usa las funciones publicitarias de Google Analytics ni Google Signals. Puedes ver [cómo usa Google la información de los sitios que usan sus servicios](https://policies.google.com/technologies/partner-sites).",
-      "Los datos de cada visita se conservan en Google Analytics durante 14 meses y luego se eliminan; después solo quedan los totales de los informes, como el número de visitas por mes.",
-      "Si no quieres que se mida tu visita:",
-      {
-        lista: [
-          "Bloquea o borra las cookies de este sitio en la configuración de tu navegador.",
-          "Instala el [complemento de inhabilitación de Google Analytics](https://tools.google.com/dlpage/gaoptout), que ofrece Google para los navegadores de computadora.",
-        ],
-      },
-      "El sitio funciona igual si lo haces.",
+      "Estas empresas pueden tratar los datos en servidores fuera de Costa Rica. Puedes bloquear o borrar las cookies en la configuración de tu navegador: las páginas funcionan igual.",
     ],
   },
   {
-    titulo: "7. Verificación del formulario de demo (Cloudflare Turnstile)",
-    contenido: [
-      "Para distinguir a las personas de los programas automáticos (bots), el formulario de demo usa Cloudflare Turnstile, un servicio de Cloudflare, Inc. Se carga cuando empiezas a llenar el formulario y analiza tu dirección IP y señales de tu navegador y tu dispositivo. Es invisible: no muestra nada ni te pide hacer nada. Al enviar el formulario, Nildu le pide a Cloudflare que confirme la verificación, con tu dirección IP, y solo recibe si pasó o no.",
-      "Cloudflare trata estos datos según su [política de privacidad](https://www.cloudflare.com/privacypolicy/) y su [anexo de privacidad de Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/) (Turnstile Privacy Addendum), y puede hacerlo en servidores fuera de Costa Rica.",
-    ],
-  },
-  {
-    titulo: "8. Cookies y datos guardados en tu navegador",
-    contenido: [
-      "Este sitio web guarda en tu navegador solo esto:",
-      {
-        lista: [
-          "Las cookies de Google Analytics, _ga y _ga_09E8Q9LN72 (sección 6). Solo se guardan cuando visitas www.nildu.com y solo desde el lanzamiento del sitio: mientras www.nildu.com muestra la página de «Próximamente», Google Analytics no se carga.",
-          "Lo que guarde Cloudflare Turnstile (sección 7), que se carga solo cuando empiezas a llenar el formulario de demo. Funciona dentro de un marco de Cloudflare (challenges.cloudflare.com) y puede guardar en tu navegador datos propios para hacer la verificación. Esos datos son de Cloudflare, Nildu no los lee, y se rigen por las políticas de Cloudflare que cita la sección 7.",
-        ],
-      },
-      "Nada más: este sitio no usa otras cookies ni guarda datos en el almacenamiento local de tu navegador (localStorage o sessionStorage). El idioma que eliges va en la dirección de cada página (por ejemplo, www.nildu.com/en en inglés), no en tu navegador.",
-      "Puedes bloquear o borrar las cookies y los datos de los sitios en la configuración de tu navegador, y evitar Google Analytics con el complemento de inhabilitación de la sección 6. El sitio funciona igual sin las cookies de Google Analytics. Si tu navegador bloquea Cloudflare Turnstile, es posible que el formulario de demo no se pueda enviar; en ese caso, el formulario te ofrece escribirnos por correo o por WhatsApp.",
-    ],
-  },
-  {
-    titulo: "9. Cambios a esta política",
+    titulo: "7. Cambios a esta política",
     contenido: [
       "Nildu puede actualizar esta política; la fecha de la última versión aparece al inicio. Si un cambio es importante, Nildu lo avisará por correo a los clientes activos.",
     ],
@@ -219,54 +185,20 @@ const seccionesEn: Seccion[] = [
     ],
   },
   {
-    titulo: "6. Google Analytics on this website",
+    titulo: "6. Cookies and tools on this website",
     contenido: [
-      "This website (www.nildu.com) uses Google Analytics, a service of Google LLC, to understand how visitors use it and to improve it: which pages are viewed most, how people reach them and which parts work best. This section applies only to this website.",
-      "Google Analytics collects:",
+      "This website (www.nildu.com) uses two tools from other companies:",
       {
         lista: [
-          "How you use the site: the pages you visit, where you came from, how long you stay, how far you scroll, the links to other sites you open, and whether you start filling in the demo form and send it (without its content).",
-          "Your device and browser: device type, operating system, browser, language and screen size.",
-          "Your approximate location (country, region or city), which Google estimates from your IP address. Google Analytics does not store the IP address.",
+          "Google Analytics, to know how many people visit the site and which pages they view. It stores cookies in your browser and keeps the data about each visit for 14 months. Nildu does not send it your name, your email or what you type in the form. More information: [how Google uses this data](https://policies.google.com/technologies/partner-sites).",
+          "Cloudflare Turnstile, to protect the demo form from automated submissions. It checks technical data, such as your IP address and your browser, without you having to do anything. More information: [Turnstile privacy](https://www.cloudflare.com/turnstile-privacy-policy/).",
         ],
       },
-      "To recognize your browser from one visit to the next, Google Analytics stores cookies for this site in it, such as _ga and _ga_09E8Q9LN72, which last up to two years unless you delete them. They hold a random identifier, not your name or email.",
-      "Nildu does not send Google your name, email, phone number, your vet clinic's name or anything you type in the form. When you send a demo request, Google Analytics only records that it was sent, with the plan you built in Pricing (billing period, number of users and amount) and the page language.",
-      "Google processes this data as Nildu's provider and may do so on servers in the United States and other countries. Nildu does not use Google Analytics advertising features or Google Signals. You can read [how Google uses information from sites that use its services](https://policies.google.com/technologies/partner-sites).",
-      "Data about each visit is kept in Google Analytics for 14 months and then deleted; after that, only report totals remain, such as the number of visits per month.",
-      "If you don't want your visit measured:",
-      {
-        lista: [
-          "Block or delete this site's cookies in your browser settings.",
-          "Install the [Google Analytics opt-out browser add-on](https://tools.google.com/dlpage/gaoptout), which Google offers for desktop browsers.",
-        ],
-      },
-      "The site works the same if you do.",
+      "These companies may process the data on servers outside Costa Rica. You can block or delete cookies in your browser settings: the pages work the same.",
     ],
   },
   {
-    titulo: "7. Demo form verification (Cloudflare Turnstile)",
-    contenido: [
-      "To tell people apart from automated programs (bots), the demo form uses Cloudflare Turnstile, a service of Cloudflare, Inc. It loads when you start filling in the form and analyzes your IP address and signals from your browser and device. It is invisible: it shows nothing and doesn't ask you to do anything. When you send the form, Nildu asks Cloudflare to confirm the verification, including your IP address, and only learns whether it passed.",
-      "Cloudflare processes this data under its [privacy policy](https://www.cloudflare.com/privacypolicy/) and its [Turnstile Privacy Addendum](https://www.cloudflare.com/turnstile-privacy-policy/), and may do so on servers outside Costa Rica.",
-    ],
-  },
-  {
-    titulo: "8. Cookies and data stored in your browser",
-    contenido: [
-      "This website stores only the following in your browser:",
-      {
-        lista: [
-          "The Google Analytics cookies, _ga and _ga_09E8Q9LN72 (section 6). They are stored only when you visit www.nildu.com and only from the site's launch: while www.nildu.com shows the “Coming soon” page, Google Analytics is not loaded.",
-          "Whatever Cloudflare Turnstile stores (section 7), which loads only when you start filling in the demo form. It runs inside a Cloudflare frame (challenges.cloudflare.com) and may store its own data in your browser to perform the verification. That data belongs to Cloudflare, Nildu does not read it, and it is governed by the Cloudflare policies cited in section 7.",
-        ],
-      },
-      "Nothing else: this website uses no other cookies and stores no data in your browser's local storage (localStorage or sessionStorage). The language you choose is part of each page's address (for example, www.nildu.com/en for English), not stored in your browser.",
-      "You can block or delete cookies and site data in your browser settings, and avoid Google Analytics with the opt-out add-on in section 6. The site works the same without the Google Analytics cookies. If your browser blocks Cloudflare Turnstile, the demo form may not be sent; in that case, the form offers you to write to us by email or WhatsApp.",
-    ],
-  },
-  {
-    titulo: "9. Changes to this policy",
+    titulo: "7. Changes to this policy",
     contenido: [
       "Nildu may update this policy; the date of the latest version appears at the top. If a change is significant, Nildu will notify active customers by email.",
     ],
@@ -276,7 +208,7 @@ const seccionesEn: Seccion[] = [
 const documento: Record<Lang, Documento> = {
   es: {
     titulo: "Política de privacidad",
-    actualizado: "3 de diciembre de 2026",
+    actualizado: "14 de diciembre de 2026",
     intro: [
       "Esta política explica qué datos personales trata Nildu en este sitio (www.nildu.com) y en el software Nildu (nildu.app), para qué los usa, con quién los comparte y cómo los protege. Al enviar el formulario de demo o crear tu cuenta, aceptas esta política. Puedes revocar tu consentimiento en cualquier momento.",
     ],
@@ -284,7 +216,7 @@ const documento: Record<Lang, Documento> = {
   },
   en: {
     titulo: "Privacy Policy",
-    actualizado: "December 3, 2026",
+    actualizado: "December 14, 2026",
     intro: [
       "This policy explains what personal data Nildu processes on this website (www.nildu.com) and in the Nildu software (nildu.app), what it uses it for, who it shares it with and how it protects it. By submitting the demo form or creating your account, you accept this policy. You can withdraw your consent at any time.",
     ],

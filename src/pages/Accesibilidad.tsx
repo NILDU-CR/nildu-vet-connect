@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AvisoCorreo } from "@/components/Avisos";
+import Indice from "@/components/Indice";
 import LogoW3C from "@/components/LogoW3C";
 import PageShell from "@/components/PageShell";
 import { correoAccesibilidad, correoInfo } from "@/lib/contact";
@@ -15,21 +16,22 @@ import { PAGINAS } from "@/lib/rutas";
 // pantalla las hace el dueño, pero por decisión suya no se mencionan en "Cómo evaluamos la accesibilidad". Con este
 // estado va el logo de conformidad del W3C en el pie (Footer.tsx). Si se encuentra un incumplimiento: volver a
 // "Parcialmente conforme", describirlo en "Limitaciones conocidas" y quitar el logo hasta corregirlo. Al corregir o
-// encontrar una limitación, cambiarla en los dos idiomas y cambiar REVISION. Las dos versiones deben decir lo mismo,
+// encontrar una limitación, cambiarla en los dos idiomas y cambiar ACTUALIZADA. Las dos versiones deben decir lo mismo,
 // sección por sección. El portal (nildu.app) no está cubierto por esta declaración.
 
-// Fecha de la última revisión (AAAA-MM-DD). Se muestra con el formato de cada idioma: "30 de noviembre de 2026",
-// "November 30, 2026".
-const REVISION = "2026-12-03";
+// Fecha de la última actualización (AAAA-MM-DD). Va arriba, debajo del título, como en los términos y la privacidad, con
+// el formato de cada idioma: "30 de noviembre de 2026", "November 30, 2026".
+const ACTUALIZADA = "2026-12-14";
 
-const fechaRevision = (lang: Lang) =>
+const fechaActualizada = (lang: Lang) =>
   new Intl.DateTimeFormat(lang === "es" ? "es-CR" : "en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
-    new Date(`${REVISION}T00:00:00Z`),
+    new Date(`${ACTUALIZADA}T00:00:00Z`),
   );
 
 const textos = {
   es: {
     titulo: "Declaración de accesibilidad",
+    actualizada: "Última actualización:",
     intro:
       "Esta declaración explica cómo cuidamos la accesibilidad de www.nildu.com, en qué medida cumple hoy las pautas internacionales, qué limitaciones conocemos y cómo avisarnos si encuentras una barrera.",
     secciones: {
@@ -40,7 +42,6 @@ const textos = {
       compatibilidad: "Compatibilidad con navegadores y tecnologías de apoyo",
       limitaciones: "Limitaciones conocidas",
       contacto: "Comentarios y contacto",
-      fecha: "Fecha de esta declaración",
     },
     compromiso:
       "En Nildu queremos que las veterinarias y su personal, sin importar sus capacidades, puedan conocer y usar Nildu. Por eso trabajamos para que este sitio se pueda usar con el teclado, con un lector de pantalla, con el texto ampliado o con el zoom del navegador, y vamos corrigiendo las barreras que encontramos.",
@@ -82,6 +83,7 @@ const textos = {
     ],
     evaluacionNota:
       "Las herramientas automáticas detectan solo una parte de los problemas; por eso las combinamos con pruebas manuales. Esta evaluación la hace el equipo de Nildu y no es una certificación externa.",
+    actualizacion: "Actualizaremos esta declaración cada vez que hagamos cambios importantes en el sitio.",
     compatibilidad: "Buscamos que el sitio funcione bien con:",
     compatibles: [
       "La última versión de Chrome, Edge, Firefox y Safari, en computadora y en celular.",
@@ -102,11 +104,10 @@ const textos = {
     correo: "Correo:",
     respuesta:
       "Para ayudarte más rápido, cuéntanos en qué página estabas, qué intentabas hacer y qué navegador o tecnología de apoyo usas.",
-    revision: "Última revisión:",
-    actualizacion: "La actualizaremos cada vez que hagamos cambios importantes en el sitio.",
   },
   en: {
     titulo: "Accessibility statement",
+    actualizada: "Last updated:",
     intro:
       "This statement explains how we approach accessibility on www.nildu.com, how far it currently meets international guidelines, which limitations we know about, and how to tell us if you run into a barrier.",
     secciones: {
@@ -117,7 +118,6 @@ const textos = {
       compatibilidad: "Compatibility with browsers and assistive technology",
       limitaciones: "Known limitations",
       contacto: "Feedback and contact",
-      fecha: "Date of this statement",
     },
     compromiso:
       "At Nildu, we want vet clinics and their staff, whatever their abilities, to be able to learn about and use Nildu. That's why we work to make this site usable with a keyboard, a screen reader, enlarged text or browser zoom, and we keep fixing the barriers we find.",
@@ -158,6 +158,7 @@ const textos = {
     ],
     evaluacionNota:
       "Automated tools catch only some issues, so we combine them with manual testing. This evaluation is carried out by the Nildu team and is not an external certification.",
+    actualizacion: "We will update this statement whenever we make significant changes to the site.",
     compatibilidad: "We aim for the site to work well with:",
     compatibles: [
       "The latest version of Chrome, Edge, Firefox and Safari, on desktop and mobile.",
@@ -178,8 +179,6 @@ const textos = {
     correo: "Email:",
     respuesta:
       "To help us respond faster, tell us which page you were on, what you were trying to do, and which browser or assistive technology you use.",
-    revision: "Last reviewed:",
-    actualizacion: "We will update it whenever we make significant changes to the site.",
   },
 };
 
@@ -187,10 +186,10 @@ const textos = {
 const enlace = "py-0.5 font-medium text-brand underline underline-offset-2";
 const parrafo = "mt-3 leading-relaxed text-ink";
 
-// Sin aria-labelledby: así las secciones no se vuelven regiones (landmarks) y el lector de pantalla no anuncia ocho
+// Sin aria-labelledby: así las secciones no se vuelven regiones (landmarks) y el lector de pantalla no anuncia siete
 // regiones más; se recorren por sus títulos.
 const Seccion = ({ id, titulo, children }: { id: string; titulo: string; children: ReactNode }) => (
-  <section id={id} className="mt-12">
+  <section id={id} className="mt-12 scroll-mt-6">
     <h2 className="text-xl font-semibold">{titulo}</h2>
     {children}
   </section>
@@ -217,6 +216,11 @@ const Accesibilidad = () => {
   const [lang] = useLang();
   const t = textos[lang];
 
+  // Títulos numerados en el orden de `secciones`, como en los términos y la privacidad. Dentro del texto (ancla) van sin
+  // el número.
+  const secciones = Object.entries(t.secciones).map(([id, titulo], i) => ({ id, titulo: `${i + 1}. ${titulo}` }));
+  const numerado = (id: keyof typeof t.secciones) => secciones.find((s) => s.id === id)!.titulo;
+
   const ancla = (id: keyof typeof t.secciones) => (
     <a href={`#${id}`} className={enlace}>
       {t.secciones[id]}
@@ -238,13 +242,17 @@ const Accesibilidad = () => {
     <PageShell>
       <article lang={lang} className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
         <h1 className="text-4xl font-semibold tracking-tight">{t.titulo}</h1>
-        <p className="mt-6 text-lg leading-relaxed text-ink">{t.intro}</p>
+        <p className="mt-3 text-sm text-ink">
+          {t.actualizada} <time dateTime={ACTUALIZADA}>{fechaActualizada(lang)}</time>
+        </p>
+        <p className="mt-6 leading-relaxed text-ink">{t.intro}</p>
+        <Indice secciones={secciones} />
 
-        <Seccion id="compromiso" titulo={t.secciones.compromiso}>
+        <Seccion id="compromiso" titulo={numerado("compromiso")}>
           <p className={parrafo}>{t.compromiso}</p>
         </Seccion>
 
-        <Seccion id="norma" titulo={t.secciones.norma}>
+        <Seccion id="norma" titulo={numerado("norma")}>
           <p className={parrafo}>{t.norma(pagina(t.wcagUrl, t.wcag))}</p>
           {/* El estado con el logo de conformidad del W3C a la derecha; en pantallas angostas el logo baja a otra línea. */}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-mist px-4 py-3">
@@ -256,7 +264,7 @@ const Accesibilidad = () => {
           <p className={parrafo}>{t.conformidadTexto(ancla("limitaciones"))}</p>
         </Seccion>
 
-        <Seccion id="alcance" titulo={t.secciones.alcance}>
+        <Seccion id="alcance" titulo={numerado("alcance")}>
           <p className={parrafo}>{t.alcance}</p>
           <Lista
             items={[
@@ -270,38 +278,32 @@ const Accesibilidad = () => {
           <p className={parrafo}>{t.portal(ancla("contacto"))}</p>
         </Seccion>
 
-        <Seccion id="evaluacion" titulo={t.secciones.evaluacion}>
+        <Seccion id="evaluacion" titulo={numerado("evaluacion")}>
           <p className={parrafo}>{t.evaluacion}</p>
           <Lista items={t.pruebas} />
           <p className={parrafo}>{t.evaluacionNota}</p>
+          <p className={parrafo}>{t.actualizacion}</p>
         </Seccion>
 
-        <Seccion id="compatibilidad" titulo={t.secciones.compatibilidad}>
+        <Seccion id="compatibilidad" titulo={numerado("compatibilidad")}>
           <p className={parrafo}>{t.compatibilidad}</p>
           <Lista items={t.compatibles} />
           <p className={parrafo}>{t.tecnologias}</p>
         </Seccion>
 
-        <Seccion id="limitaciones" titulo={t.secciones.limitaciones}>
+        <Seccion id="limitaciones" titulo={numerado("limitaciones")}>
           <p className={parrafo}>{t.limitaciones}</p>
           {/* Turnstile ya no es una limitación (modo Invisible): queda como nota, sin el subtítulo "Contenido de terceros". */}
           <p className={parrafo}>{t.captcha(correo(correoInfo))}</p>
         </Seccion>
 
-        <Seccion id="contacto" titulo={t.secciones.contacto}>
+        <Seccion id="contacto" titulo={numerado("contacto")}>
           <p className={parrafo}>{t.contacto}</p>
           {/* Solo el correo de accesibilidad (sin WhatsApp, a pedido del dueño del sitio), en el idioma de la página. */}
           <p className="mt-4 rounded-md border border-line bg-mist px-4 py-3 leading-relaxed text-ink">
             {t.correo} {correo(correoAccesibilidad[lang])}
           </p>
           <p className={parrafo}>{t.respuesta}</p>
-        </Seccion>
-
-        <Seccion id="fecha" titulo={t.secciones.fecha}>
-          <p className={parrafo}>
-            {t.revision} <time dateTime={REVISION}>{fechaRevision(lang)}</time>.
-          </p>
-          <p className={parrafo}>{t.actualizacion}</p>
         </Seccion>
       </article>
     </PageShell>
