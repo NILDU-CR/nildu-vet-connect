@@ -1,13 +1,20 @@
 // Recibe la solicitud de demo del formulario de la landing (POST /api/lead): valida los datos, verifica el token de
-// Cloudflare Turnstile y, con Microsoft Graph, guarda la solicitud en la lista "Leads from Landing" de SharePoint. El
-// aviso por correo a info@nildu.com lo manda un flow de Power Automate al crearse el elemento, así la app solo tiene
-// permiso sobre ese sitio y ninguno para enviar correo. Lo usan la función de Vercel (api/lead.ts) y el
-// servidor de desarrollo (vite-plugins/api-lead.ts).
+// Cloudflare Turnstile y guarda la solicitud. Lo usan la función de Vercel (api/lead.ts) y el servidor de desarrollo
+// (vite-plugins/api-lead.ts).
+//
+// Hay dos destinos, y mientras se pasa de uno al otro se escribe en los dos a la vez:
+// - El back office de Nildu (POST /leads/intake de PortalAPI), que además avisa por correo al equipo.
+// - La lista "Leads from Landing" de SharePoint, con Microsoft Graph. El aviso por correo a info@nildu.com lo manda un
+//   flow de Power Automate al crearse el elemento, así la app solo tiene permiso sobre ese sitio y ninguno para enviar
+//   correo.
+// Un destino se usa solo si tiene todas sus variables. Para retirar SharePoint basta con quitar las suyas.
 //
 // No tiene imports relativos a propósito: las pruebas (node --test) lo cargan como .ts y Vercel como .js compilado,
 // y un import relativo tendría que llevar una extensión distinta en cada caso.
 //
 // El fetch y las variables de entorno llegan como parámetros, así las pruebas no salen a internet.
+
+import { createHash } from "node:crypto";
 
 export type Entorno = Readonly<Record<string, string | undefined>>;
 
@@ -20,8 +27,13 @@ export type OpcionesLead = {
 
 export type Respuesta = { ok: boolean; error?: string };
 
+// El plan que la persona armó en Precios, en datos sueltos. Por volumen son más usuarios de los que se cotizan: no hay
+// cantidad ni total.
+export type Cotizacion = { periodo: "mensual" | "anual"; volumen: boolean; usuarios: number | null; totalUsd: number | null };
+
 // Lo que el formulario envía, ya limpio y validado. El plan, los usuarios y el total son los textos que arma
-// detallePlan() en src/lib/lead.ts: esa función es la única que sabe de precios.
+// detallePlan() en src/lib/lead.ts, para SharePoint; la cotización es lo mismo en datos (cotizacionDe), para el back
+// office. Ese archivo es el único que sabe de precios.
 export type Lead = {
   nombre: string;
   apellido: string;
@@ -29,10 +41,12 @@ export type Lead = {
   telefono: string;
   veterinaria: string;
   pais: string;
+  codigoPais?: string;
   idioma?: "es" | "en";
   plan?: string;
   usuarios?: string;
   total?: string;
+  cotizacion?: Cotizacion;
 };
 
 // Llave secreta de prueba de Cloudflare que siempre pasa (developers.cloudflare.com/turnstile/troubleshooting/testing/).
@@ -44,16 +58,26 @@ export const TURNSTILE_SECRETO_PRUEBA = "1x0000000000000000000000000000000AA";
 const DOMINIOS = ["nildu.com", "www.nildu.com", "nildu-vet-connect.vercel.app"];
 
 // Límites: 200 caracteres por campo sobra para cualquier nombre o correo real; el token de Turnstile mide hasta 2048.
-// El cuerpo completo (diez campos de 200 caracteres, hasta 3 bytes cada uno, más el token) cabe en 10 000 bytes.
+// El cuerpo completo (diez campos de 200 caracteres, hasta 3 bytes cada uno, más el token, el código del país y la
+// cotización) cabe en 10 000 bytes.
 const MAX_CAMPO = 200;
 const MAX_TOKEN = 2048;
 export const MAX_CUERPO = 10_000;
 
-// Tiempos de espera de cada llamada. Turnstile, el token y la lista van uno tras otro, y sumados quedan por debajo de
-// los 15 s que espera el formulario.
+// De sobra para cualquier veterinaria: lo que pase de aquí no lo envió el formulario.
+const MAX_USUARIOS = 1000;
+const MAX_TOTAL_USD = 1_000_000;
+
+// Tiempos de espera de cada llamada. Turnstile va primero; después, a la vez, el back office y SharePoint (el token y la
+// lista, uno tras otro). Por cualquiera de los dos caminos suman 14 s, menos de los 15 que espera el formulario.
 const ESPERA_TURNSTILE = 4000;
 const ESPERA_TOKEN = 4000;
 const ESPERA_GRAPH = 6000;
+const ESPERA_BACKOFFICE = ESPERA_TOKEN + ESPERA_GRAPH;
+
+// Las variables de cada destino.
+const VARIABLES_BACKOFFICE = ["LEADS_API_URL", "LEADS_API_KEY"];
+const VARIABLES_SHAREPOINT = ["M365_TENANT_ID", "M365_CLIENT_ID", "M365_CLIENT_SECRET", "LEADS_SITE_ID", "LEADS_LIST_ID"];
 
 // El token de Graph dura alrededor de una hora; se renueva 5 minutos antes de que venza.
 const MARGEN_TOKEN = 5 * 60 * 1000;
@@ -75,6 +99,17 @@ const responder = (status: number, cuerpo: Respuesta, encabezados: Record<string
 const limpiar = (texto: string) => texto.replace(/\p{Cc}/gu, " ").replace(/\s+/g, " ").trim();
 
 const esObjeto = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+const enRango = (v: unknown, minimo: number, maximo: number): v is number => typeof v === "number" && v >= minimo && v <= maximo;
+
+function validarCotizacion(v: unknown): Cotizacion | null {
+  if (!esObjeto(v)) return null;
+  const { periodo, volumen, usuarios, totalUsd } = v;
+  if ((periodo !== "mensual" && periodo !== "anual") || typeof volumen !== "boolean") return null;
+  if (volumen) return { periodo, volumen, usuarios: null, totalUsd: null };
+  if (!Number.isInteger(usuarios) || !enRango(usuarios, 1, MAX_USUARIOS) || !enRango(totalUsd, 0, MAX_TOTAL_USD)) return null;
+  return { periodo, volumen, usuarios, totalUsd };
+}
 
 type Validacion = { lead: Lead; token: string } | { trampa: true } | null;
 
@@ -109,6 +144,16 @@ export function validarLead(cuerpo: unknown): Validacion {
     if (cuerpo.idioma !== "es" && cuerpo.idioma !== "en") return null;
     lead.idioma = cuerpo.idioma;
   }
+  // Opcionales: una página que quedó abierta desde antes de que existieran no los envía.
+  if (cuerpo.codigoPais !== undefined) {
+    if (typeof cuerpo.codigoPais !== "string" || !/^[A-Z]{2}$/.test(cuerpo.codigoPais)) return null;
+    lead.codigoPais = cuerpo.codigoPais;
+  }
+  if (cuerpo.cotizacion !== undefined) {
+    const cotizacion = validarCotizacion(cuerpo.cotizacion);
+    if (!cotizacion) return null;
+    lead.cotizacion = cotizacion;
+  }
 
   const token = cuerpo.turnstile;
   if (typeof token !== "string" || token === "" || token.length > MAX_TOKEN) return null;
@@ -141,6 +186,32 @@ export function filaDeLista(lead: Lead): Record<string, string> {
     Status: ESTADO_INICIAL,
   };
   return Object.fromEntries(Object.entries(fila).filter((e): e is [string, string] => e[1] !== undefined));
+}
+
+const PERIODO_BACKOFFICE = { mensual: "monthly", anual: "annual" } as const;
+
+/**
+ * Lo que recibe el back office (LeadCreateRequest en PortalAPI). SubmissionKey identifica este envío, para que el mismo
+ * recibido dos veces se guarde una sola vez: cada token de Turnstile sirve para un solo envío, y va su huella, no el token.
+ * La IP de la persona no se envía.
+ */
+export function solicitudDeBackoffice(lead: Lead, token: string) {
+  const { cotizacion } = lead;
+  return {
+    SubmissionKey: createHash("sha256").update(token).digest("hex"),
+    PracticeName: lead.veterinaria,
+    FirstName: lead.nombre,
+    LastName: lead.apellido,
+    Email: lead.correo,
+    Phone: lead.telefono,
+    Country: lead.pais,
+    CountryCode: lead.codigoPais ?? null,
+    Language: lead.idioma ?? null,
+    PlanPeriod: cotizacion ? PERIODO_BACKOFFICE[cotizacion.periodo] : null,
+    PlanUsers: cotizacion?.usuarios ?? null,
+    PlanVolume: cotizacion?.volumen ?? false,
+    QuotedTotalUsd: cotizacion?.totalUsd ?? null,
+  };
 }
 
 // Lee el JSON de una respuesta sin fallar si no lo es (una página de error, por ejemplo).
@@ -246,17 +317,53 @@ export function crearManejadorLead({ env, fetch: fetchImpl, ahora = Date.now }: 
     return false;
   }
 
+  async function guardarEnSharePoint(lead: Lead): Promise<boolean> {
+    const token = await tokenGraph();
+    if (!token) return false;
+    const sitio = env.LEADS_SITE_ID!.trim();
+    const lista = env.LEADS_LIST_ID!.trim();
+    return graph("el registro en la lista", `/sites/${sitio}/lists/${lista}/items`, token, { fields: filaDeLista(lead) });
+  }
+
+  async function guardarEnBackoffice(lead: Lead, token: string): Promise<boolean> {
+    try {
+      const res = await fetchImpl(`${env.LEADS_API_URL!.trim().replace(/\/+$/, "")}/leads/intake`, {
+        method: "POST",
+        headers: { "X-Job-Key": env.LEADS_API_KEY!.trim(), "Content-Type": "application/json" },
+        body: JSON.stringify(solicitudDeBackoffice(lead, token)),
+        // Una redirección se llevaría la llave a otra dirección.
+        redirect: "manual",
+        signal: AbortSignal.timeout(ESPERA_BACKOFFICE),
+      });
+      // Solo el 204 dice que se guardó: PortalAPI responde 200, con el error adentro, a un cuerpo que no puede leer.
+      if (res.status === 204) return true;
+      console.error("lead: falló el registro en el back office:", res.status);
+    } catch (e) {
+      console.error("lead: falló el registro en el back office:", nombreError(e));
+    }
+    return false;
+  }
+
+  const faltanDe = (nombres: string[]) => nombres.filter((n) => !env[n]?.trim());
+
   return async function manejarLead(request: Request): Promise<Response> {
     if (request.method !== "POST") return responder(405, { ok: false, error: "metodo-no-permitido" }, { Allow: "POST" });
 
     // Sin la configuración no se puede guardar nada; el registro nombra las variables que faltan, nunca sus valores.
+    // Un destino sin ninguna de sus variables no se usa; con solo una parte tampoco, pero eso es un descuido y se registra.
     const simulacro = env.LEADS_DRY_RUN === "1";
-    const requeridas = ["TURNSTILE_SECRET_KEY", ...(simulacro ? [] : ["M365_TENANT_ID", "M365_CLIENT_ID", "M365_CLIENT_SECRET", "LEADS_SITE_ID", "LEADS_LIST_ID"])];
-    const faltan = requeridas.filter((n) => !env[n]?.trim());
-    if (faltan.length) {
-      console.error("lead: faltan variables de entorno:", faltan.join(", "));
-      return responder(503, { ok: false, error: "sin-configurar" });
-    }
+    const sinBackoffice = faltanDe(VARIABLES_BACKOFFICE);
+    const sinSharePoint = faltanDe(VARIABLES_SHAREPOINT);
+    const aBackoffice = sinBackoffice.length === 0;
+    const aSharePoint = sinSharePoint.length === 0;
+    const sinDestino = !simulacro && !aBackoffice && !aSharePoint;
+    const faltan = [
+      ...faltanDe(["TURNSTILE_SECRET_KEY"]),
+      ...(!simulacro && sinBackoffice.length < VARIABLES_BACKOFFICE.length ? sinBackoffice : []),
+      ...(!simulacro && (sinDestino || sinSharePoint.length < VARIABLES_SHAREPOINT.length) ? sinSharePoint : []),
+    ];
+    if (faltan.length) console.error("lead: faltan variables de entorno:", faltan.join(", "));
+    if (sinDestino || !env.TURNSTILE_SECRET_KEY?.trim()) return responder(503, { ok: false, error: "sin-configurar" });
 
     const tipo = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
     if (tipo !== "application/json") return responder(415, { ok: false, error: "no-es-json" });
@@ -277,28 +384,22 @@ export function crearManejadorLead({ env, fetch: fetchImpl, ahora = Date.now }: 
 
     // En Vercel, x-forwarded-for trae la IP de la persona (Vercel lo reemplaza, no se puede falsificar desde afuera).
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || request.headers.get("x-real-ip")?.trim() || undefined;
-    const verificacion = await verificarTurnstile(token, ip, env.TURNSTILE_SECRET_KEY!.trim());
+    const verificacion = await verificarTurnstile(token, ip, env.TURNSTILE_SECRET_KEY.trim());
     if (verificacion === "no-disponible") return responder(502, { ok: false, error: "verificacion-no-disponible" });
     if (verificacion === "rechazada") return responder(403, { ok: false, error: "verificacion-fallida" });
 
-    const fila = filaDeLista(lead);
-
-    // Para desarrollo local: no escribe en Microsoft 365, solo muestra lo que escribiría. Nunca activarlo en Vercel.
+    // Para desarrollo local: no escribe en ningún destino, solo muestra lo que escribiría. Nunca activarlo en Vercel.
     if (simulacro) {
-      console.warn("lead: LEADS_DRY_RUN=1, no se escribió nada en Microsoft 365.");
-      console.info("lead: fila para la lista:", JSON.stringify(fila));
+      console.warn("lead: LEADS_DRY_RUN=1, no se escribió nada.");
+      console.info("lead: solicitud para el back office:", JSON.stringify(solicitudDeBackoffice(lead, token)));
+      console.info("lead: fila para la lista:", JSON.stringify(filaDeLista(lead)));
       return responder(200, { ok: true });
     }
 
-    const tokenG = await tokenGraph();
-    if (!tokenG) return responder(502, { ok: false, error: "no-se-guardo" });
-
-    // Si la lista falla, el formulario le muestra el error a la persona (con el correo y el WhatsApp de contacto) en
-    // vez de decirle que se envió: así la solicitud no se pierde en silencio.
-    const sitio = env.LEADS_SITE_ID!.trim();
-    const lista = env.LEADS_LIST_ID!.trim();
-    const enLista = await graph("el registro en la lista", `/sites/${sitio}/lists/${lista}/items`, tokenG, { fields: fila });
-    if (!enLista) return responder(502, { ok: false, error: "no-se-guardo" });
-    return responder(200, { ok: true });
+    // Con que un destino la guarde, la solicitud no se perdió; el que falló queda en el registro. Si no la guardó
+    // ninguno, el formulario le muestra el error a la persona (con el correo y el WhatsApp de contacto) en vez de decirle
+    // que se envió.
+    const guardados = await Promise.all([aBackoffice && guardarEnBackoffice(lead, token), aSharePoint && guardarEnSharePoint(lead)]);
+    return guardados.includes(true) ? responder(200, { ok: true }) : responder(502, { ok: false, error: "no-se-guardo" });
   };
 }

@@ -18,12 +18,20 @@ const CODES = (
 
 export type CountryOption = { value: string; label: string };
 
-// value: el nombre en español, que es lo que lee el equipo en el correo. label: el nombre en el idioma de la página.
+const nombresEnEspanol = () => new Intl.DisplayNames(["es"], { type: "region" });
+
+// value: el nombre en español, que es lo que lee el equipo. label: el nombre en el idioma de la página.
 // Costa Rica va primero por ser el mercado principal; el resto, en orden alfabético.
 export function countryOptions(lang: Lang): CountryOption[] {
-  const es = new Intl.DisplayNames(["es"], { type: "region" });
+  const es = nombresEnEspanol();
   const local = new Intl.DisplayNames([lang], { type: "region" });
   return CODES.map((code) => ({ code, value: es.of(code) ?? code, label: local.of(code) ?? code }))
     .sort((a, b) => Number(b.code === "CR") - Number(a.code === "CR") || a.label.localeCompare(b.label, lang))
     .map(({ value, label }) => ({ value, label }));
+}
+
+// El código ISO de la opción elegida, por su value.
+export function countryCode(value: string): string | undefined {
+  const es = nombresEnEspanol();
+  return CODES.find((code) => es.of(code) === value);
 }

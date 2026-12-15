@@ -9,8 +9,9 @@ import type { Entorno } from "../src/server/lead.ts";
 //
 // Las variables salen de .env.local (ignorado por git) o del entorno. Sin ellas se usan la llave secreta de prueba
 // de Turnstile y LEADS_DRY_RUN=1: en localhost el widget usa la llave de sitio de prueba, cuyo token solo acepta
-// la secreta de prueba, y el simulacro muestra en la consola lo que se escribiría en Microsoft 365 sin tocarlo.
-// Para probar Graph de verdad, poner las variables M365_* y LEADS_* en .env.local y LEADS_DRY_RUN=0.
+// la secreta de prueba, y el simulacro muestra en la consola lo que se escribiría, sin escribirlo en ninguna parte.
+// Para guardar de verdad, poner LEADS_DRY_RUN=0 en .env.local y las variables del destino: LEADS_API_URL y LEADS_API_KEY
+// para el back office (un PortalAPI local, por ejemplo), o M365_*, LEADS_SITE_ID y LEADS_LIST_ID para SharePoint.
 const PREDETERMINADAS: Entorno = { TURNSTILE_SECRET_KEY: TURNSTILE_SECRETO_PRUEBA, LEADS_DRY_RUN: "1" };
 
 // Convierte la solicitud de Node en un Request web. Guarda el cuerpo solo hasta pasar el límite: con eso el manejador

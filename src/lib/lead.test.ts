@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { detallePlan, submitLead } from "./lead.ts";
+import { cotizacionDe, detallePlan, submitLead } from "./lead.ts";
 import type { LeadContexto, LeadFields } from "./lead.ts";
 
 const fields: LeadFields = {
@@ -42,6 +42,7 @@ test("envía los campos como JSON a /api/lead y devuelve ok", async () => {
     telefono: "+506 8888 0000",
     veterinaria: "Vet Demo",
     pais: "Costa Rica",
+    codigoPais: "CR",
     idioma: "es",
     plan: "No eligió plan en la sección de precios",
     turnstile: "token-turnstile",
@@ -64,6 +65,22 @@ test("envía el idioma de la página y el plan que armó en Precios, en ese idio
   assert.equal(body.plan, "Annual");
   assert.equal(body.usuarios, "5");
   assert.equal(body.total, "$850 per year, VAT included");
+  // Lo mismo en datos, sin idioma, para el back office.
+  assert.deepEqual(body.cotizacion, { periodo: "anual", volumen: false, usuarios: 5, totalUsd: 850 });
+});
+
+test("cotizacionDe: mensual cotizado, precio por volumen y sin plan", () => {
+  assert.deepEqual(cotizacionDe({ period: "mensual", users: 10 }), { periodo: "mensual", volumen: false, usuarios: 10, totalUsd: 135 });
+  assert.deepEqual(cotizacionDe({ period: "anual", users: 11 }), { periodo: "anual", volumen: true, usuarios: null, totalUsd: null });
+  assert.equal(cotizacionDe(null), undefined);
+});
+
+test("un país que no está en la lista se envía sin código", async () => {
+  const f = recordingFetch(json(200, { ok: true }));
+  await submitLead({ ...fields, pais: "Atlántida" }, contexto, f.impl);
+  const body = JSON.parse(String(f.calls[0].init.body));
+  assert.equal(body.pais, "Atlántida");
+  assert.equal("codigoPais" in body, false);
 });
 
 test("detallePlan en español: anual, mensual cotizado y precio por volumen", () => {

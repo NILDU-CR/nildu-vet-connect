@@ -1,3 +1,4 @@
+import { countryCode } from "./countries.ts";
 import type { Lang } from "./i18n";
 import { PLAN, formatUsd, isVolume, quote } from "./pricing.ts";
 import type { PlanElegido } from "./pricing.ts";
@@ -46,7 +47,8 @@ const TEXTOS_PLAN = {
   },
 } satisfies Record<Lang, unknown>;
 
-// El plan va como texto listo para leer. Es la única parte que sabe de precios; el servidor solo guarda estos textos.
+// El plan como texto listo para leer, para la lista de SharePoint. Con cotizacionDe, es la única parte que sabe de
+// precios; el servidor solo guarda lo que recibe.
 export function detallePlan(plan: PlanElegido | null, idioma: Lang): Record<string, string> {
   const t = TEXTOS_PLAN[idioma];
   if (!plan) return { plan: t.sinPlan };
@@ -57,8 +59,20 @@ export function detallePlan(plan: PlanElegido | null, idioma: Lang): Record<stri
   return { plan: periodo, usuarios: String(plan.users), total: t.total(formatUsd(q.total), anual) };
 }
 
-// Envía la solicitud de demo a /api/lead, que la guarda en la lista "Leads" de SharePoint y la avisa por correo a
-// info@nildu.com.
+// El mismo plan en datos, para el back office: ahí se filtra, se suma y se muestra en el idioma de quien lo lee. Sin
+// plan no se envía nada.
+export function cotizacionDe(plan: PlanElegido | null) {
+  if (!plan) return undefined;
+  const volumen = isVolume(plan.users);
+  return {
+    periodo: plan.period,
+    volumen,
+    usuarios: volumen ? null : plan.users,
+    totalUsd: volumen ? null : quote(plan.users, plan.period).total,
+  };
+}
+
+// Envía la solicitud de demo a /api/lead, que la guarda (src/server/lead.ts) y la avisa por correo al equipo.
 export async function submitLead(fields: LeadFields, contexto: LeadContexto, fetchImpl: typeof fetch): Promise<LeadResult> {
   // Un bot llenó el campo trampa: se simula éxito para no darle pistas. El servidor también lo revisa, para los bots
   // que envían directo a /api/lead.
@@ -75,8 +89,10 @@ export async function submitLead(fields: LeadFields, contexto: LeadContexto, fet
         telefono: fields.telefono,
         veterinaria: fields.veterinaria,
         pais: fields.pais,
+        codigoPais: countryCode(fields.pais),
         idioma: contexto.idioma,
         ...detallePlan(contexto.plan, contexto.idioma),
+        cotizacion: cotizacionDe(contexto.plan),
         turnstile: fields.captcha,
       }),
     });

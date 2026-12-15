@@ -1,11 +1,13 @@
 import { test } from "node:test";
 import type { TestContext } from "node:test";
 import assert from "node:assert/strict";
-import { MAX_CUERPO, TURNSTILE_SECRETO_PRUEBA, crearManejadorLead, filaDeLista, validarLead } from "./lead.ts";
+import { createHash } from "node:crypto";
+import { MAX_CUERPO, TURNSTILE_SECRETO_PRUEBA, crearManejadorLead, filaDeLista, solicitudDeBackoffice, validarLead } from "./lead.ts";
 import type { Entorno, Lead } from "./lead.ts";
 
 // Ninguna prueba sale a internet: el fetch es falso y responde según la URL.
 
+// Como está producción mientras no existan las variables del back office: solo SharePoint.
 const ENV: Entorno = {
   TURNSTILE_SECRET_KEY: "secreto-turnstile",
   M365_TENANT_ID: "tenant-1",
@@ -14,6 +16,10 @@ const ENV: Entorno = {
   LEADS_SITE_ID: "nildu.sharepoint.com,sitio-1,web-1",
   LEADS_LIST_ID: "lista-1",
 };
+
+const ENV_BACKOFFICE: Entorno = { LEADS_API_URL: "https://api.ejemplo.test", LEADS_API_KEY: "llave-leads" };
+const ENV_AMBOS: Entorno = { ...ENV, ...ENV_BACKOFFICE };
+const ENV_SOLO_BACKOFFICE: Entorno = { TURNSTILE_SECRET_KEY: "secreto-turnstile", ...ENV_BACKOFFICE };
 
 const CUERPO = {
   nombre: "Ana",
@@ -30,7 +36,7 @@ const CUERPO = {
 };
 
 // Datos del lead que no deben aparecer en los registros, ni los secretos.
-const PRIVADO = ["ana@example.com", "8888 0000", "Vet Demo", "Mora", "secreto-turnstile", "secreto-m365", "token-graph"];
+const PRIVADO = ["ana@example.com", "8888 0000", "Vet Demo", "Mora", "secreto-turnstile", "secreto-m365", "token-graph", "token-turnstile", "llave-leads"];
 
 type Llamada = { url: string; init: RequestInit };
 type Respondedor = (init: RequestInit) => Response | Promise<Response>;
@@ -41,10 +47,11 @@ const RESPUESTAS: Record<string, Respondedor> = {
   siteverify: json(200, { success: true, hostname: "www.nildu.com", "error-codes": [] }),
   token: json(200, { token_type: "Bearer", expires_in: 3599, access_token: "token-graph-1" }),
   items: json(201, { id: "1" }),
+  intake: () => new Response(null, { status: 204 }),
 };
 
 const tipoDe = (url: string) =>
-  url.includes("/siteverify") ? "siteverify" : url.includes("/oauth2/v2.0/token") ? "token" : url.endsWith("/items") ? "items" : "otra";
+  url.includes("/siteverify") ? "siteverify" : url.includes("/oauth2/v2.0/token") ? "token" : url.endsWith("/items") ? "items" : url.endsWith("/leads/intake") ? "intake" : "otra";
 
 function fetchFalso(cambios: Partial<Record<string, Respondedor>> = {}) {
   const llamadas: Llamada[] = [];
@@ -456,15 +463,20 @@ test("sin TURNSTILE_SECRET_KEY no funciona ni en simulacro", async (t) => {
   assert.match(log.error[0], /TURNSTILE_SECRET_KEY$/);
 });
 
-test("simulacro (LEADS_DRY_RUN=1): verifica Turnstile, no toca Graph y muestra lo que escribiría", async (t) => {
+test("simulacro (LEADS_DRY_RUN=1): verifica Turnstile, no escribe en ninguna parte y muestra lo que escribiría", async (t) => {
   const log = consola(t);
   const f = fetchFalso({ siteverify: json(200, { success: true, hostname: "example.com" }) });
-  const env = { TURNSTILE_SECRET_KEY: TURNSTILE_SECRETO_PRUEBA, LEADS_DRY_RUN: "1" };
-  const res = await crearManejadorLead({ env, fetch: f.impl })(solicitud());
-  assert.deepEqual(await leer(res), { status: 200, cuerpo: { ok: true } });
-  assert.deepEqual(f.llamadas.map((l) => tipoDe(l.url)), ["siteverify"]);
-  assert.equal(log.warn.length, 1);
+  // Aunque los dos destinos estén configurados.
+  for (const destinos of [{}, ENV_AMBOS]) {
+    const env = { ...destinos, TURNSTILE_SECRET_KEY: TURNSTILE_SECRETO_PRUEBA, LEADS_DRY_RUN: "1" };
+    const res = await crearManejadorLead({ env, fetch: f.impl })(solicitud());
+    assert.deepEqual(await leer(res), { status: 200, cuerpo: { ok: true } });
+  }
+  assert.deepEqual(f.llamadas.map((l) => tipoDe(l.url)), ["siteverify", "siteverify"]);
+  assert.equal(log.warn.length, 2);
   assert.ok(log.info.some((l) => l.includes('"Title":"Vet Demo"') && l.includes('"Status":"New"')));
+  assert.ok(log.info.some((l) => l.includes('"PracticeName":"Vet Demo"')));
+  assert.deepEqual(log.error, []);
 });
 
 test("simulacro: un token rechazado sigue dando 403", async (t) => {
@@ -477,4 +489,228 @@ test("simulacro: un token rechazado sigue dando 403", async (t) => {
 test("filaDeLista: solo las columnas con datos", () => {
   const lead: Lead = { nombre: "Ana", apellido: "Mora", correo: "ana@example.com", telefono: "1", veterinaria: "<b>Vet</b>", pais: "Costa Rica" };
   assert.deepEqual(filaDeLista(lead), { Title: "<b>Vet</b>", FirstName: "Ana", LastName: "Mora", Email: "ana@example.com", Phone: "1", Country: "Costa Rica", Status: "New" });
+});
+
+// --- Back office ---
+
+const COTIZACION = { periodo: "anual", volumen: false, usuarios: 5, totalUsd: 850 };
+const CUERPO_COMPLETO = { ...CUERPO, codigoPais: "CR", cotizacion: COTIZACION };
+const tipos = (f: ReturnType<typeof fetchFalso>) => f.llamadas.map((l) => tipoDe(l.url)).sort();
+
+test("sin las variables del back office, todo sigue igual: solo SharePoint, con la misma fila", async (t) => {
+  const log = consola(t);
+  const viejo = fetchFalso();
+  await crearManejadorLead({ env: ENV, fetch: viejo.impl })(solicitud());
+  const nuevo = fetchFalso();
+  assert.equal((await crearManejadorLead({ env: ENV, fetch: nuevo.impl })(solicitud(CUERPO_COMPLETO))).status, 200);
+  assert.deepEqual(tipos(nuevo), ["items", "siteverify", "token"]);
+  assert.deepEqual(jsonDe(nuevo.de("items")[0].init), jsonDe(viejo.de("items")[0].init));
+  assert.deepEqual(log.error, []);
+});
+
+test("back office: envía la solicitud con la llave en el encabezado y los datos sueltos", async (t) => {
+  const log = consola(t);
+  const f = fetchFalso();
+  const res = await crearManejadorLead({ env: ENV_AMBOS, fetch: f.impl })(solicitud(CUERPO_COMPLETO));
+  assert.deepEqual(await leer(res), { status: 200, cuerpo: { ok: true } });
+  assert.deepEqual(tipos(f), ["intake", "items", "siteverify", "token"]);
+  // Nada se guarda antes de verificar que es una persona.
+  assert.equal(tipoDe(f.llamadas[0].url), "siteverify");
+  const [{ url, init }] = f.de("intake");
+  assert.equal(url, "https://api.ejemplo.test/leads/intake");
+  assert.equal(init.method, "POST");
+  assert.equal(init.redirect, "manual");
+  assert.ok(init.signal instanceof AbortSignal);
+  const encabezados = new Headers(init.headers);
+  assert.equal(encabezados.get("x-job-key"), "llave-leads");
+  assert.equal(encabezados.get("content-type"), "application/json");
+  assert.deepEqual(jsonDe(init), {
+    SubmissionKey: createHash("sha256").update("token-turnstile").digest("hex"),
+    PracticeName: "Vet Demo",
+    FirstName: "Ana",
+    LastName: "Mora",
+    Email: "ana@example.com",
+    Phone: "+506 8888 0000",
+    Country: "Costa Rica",
+    CountryCode: "CR",
+    Language: "es",
+    PlanPeriod: "annual",
+    PlanUsers: 5,
+    PlanVolume: false,
+    QuotedTotalUsd: 850,
+  });
+  assert.deepEqual(log.error, []);
+});
+
+test("back office: nunca recibe la IP de la persona ni el token de Turnstile", async (t) => {
+  consola(t);
+  const f = fetchFalso();
+  await crearManejadorLead({ env: ENV_AMBOS, fetch: f.impl })(solicitud(CUERPO_COMPLETO));
+  const [{ url, init }] = f.de("intake");
+  const enviado = [url, String(init.body), JSON.stringify([...new Headers(init.headers)])].join(" ");
+  for (const dato of ["203.0.113.7", "token-turnstile"]) assert.ok(!enviado.includes(dato), dato);
+});
+
+test("back office: la dirección vale con barra al final y con espacios", async (t) => {
+  consola(t);
+  const f = fetchFalso();
+  const env = { ...ENV_SOLO_BACKOFFICE, LEADS_API_URL: " http://localhost:701/ ", LEADS_API_KEY: " llave-leads " };
+  assert.equal((await crearManejadorLead({ env, fetch: f.impl })(solicitud())).status, 200);
+  assert.equal(f.de("intake")[0].url, "http://localhost:701/leads/intake");
+  assert.equal(new Headers(f.de("intake")[0].init.headers).get("x-job-key"), "llave-leads");
+});
+
+test("solicitudDeBackoffice: mensual, por volumen y sin los datos nuevos", () => {
+  const lead: Lead = { nombre: "Ana", apellido: "Mora", correo: "ana@example.com", telefono: "1", veterinaria: "Vet", pais: "Panamá" };
+  const plan = (cambios: Partial<Lead>) => {
+    const { CountryCode, Language, PlanPeriod, PlanUsers, PlanVolume, QuotedTotalUsd } = solicitudDeBackoffice({ ...lead, ...cambios }, "t");
+    return [CountryCode, Language, PlanPeriod, PlanUsers, PlanVolume, QuotedTotalUsd];
+  };
+  assert.deepEqual(plan({ codigoPais: "PA", idioma: "en", cotizacion: { periodo: "mensual", volumen: false, usuarios: 3, totalUsd: 65 } }), ["PA", "en", "monthly", 3, false, 65]);
+  assert.deepEqual(plan({ cotizacion: { periodo: "anual", volumen: true, usuarios: null, totalUsd: null } }), [null, null, "annual", null, true, null]);
+  assert.deepEqual(plan({}), [null, null, null, null, false, null]);
+});
+
+test("validación: el código del país y la cotización son opcionales, pero no cualquier cosa", () => {
+  const de = (cambios: Record<string, unknown>) => {
+    const v = validarLead({ ...CUERPO, ...cambios });
+    return v && "lead" in v ? v.lead : null;
+  };
+  assert.equal(de({ codigoPais: "CR" })?.codigoPais, "CR");
+  for (const malo of ["cr", "CRC", "C1", "", 506, null]) assert.equal(de({ codigoPais: malo }), null, String(malo));
+
+  assert.deepEqual(de({ cotizacion: { ...COTIZACION, otro: "x" } })?.cotizacion, COTIZACION);
+  // Por volumen no hay cantidad ni total, aunque vengan.
+  assert.deepEqual(de({ cotizacion: { ...COTIZACION, volumen: true } })?.cotizacion, { periodo: "anual", volumen: true, usuarios: null, totalUsd: null });
+  for (const malo of [
+    null,
+    "anual",
+    [COTIZACION],
+    {},
+    { ...COTIZACION, periodo: "diario" },
+    { ...COTIZACION, volumen: "no" },
+    { ...COTIZACION, usuarios: 0 },
+    { ...COTIZACION, usuarios: 2.5 },
+    { ...COTIZACION, usuarios: 1001 },
+    { ...COTIZACION, usuarios: "5" },
+    { ...COTIZACION, usuarios: null },
+    { ...COTIZACION, totalUsd: -1 },
+    { ...COTIZACION, totalUsd: 1_000_001 },
+    { ...COTIZACION, totalUsd: "850" },
+  ])
+    assert.equal(de({ cotizacion: malo }), null, JSON.stringify(malo));
+});
+
+test("solo el back office configurado: guarda sin tocar Microsoft 365 y sin quejarse", async (t) => {
+  const log = consola(t);
+  const f = fetchFalso();
+  const res = await crearManejadorLead({ env: ENV_SOLO_BACKOFFICE, fetch: f.impl })(solicitud());
+  assert.deepEqual(await leer(res), { status: 200, cuerpo: { ok: true } });
+  assert.deepEqual(tipos(f), ["intake", "siteverify"]);
+  assert.deepEqual(log.error, []);
+});
+
+test("back office: solo un 204 es guardado; un 200 no", async (t) => {
+  const log = consola(t);
+  const error = { HasError: true, Error: "No se pudo leer la solicitud de Vet Demo" };
+  for (const [status, cuerpo] of [
+    [200, error],
+    [201, {}],
+    [302, {}],
+    [400, {}],
+    [401, {}],
+    [429, {}],
+    [500, error],
+  ] as const) {
+    const f = fetchFalso({ intake: json(status, cuerpo) });
+    const res = await crearManejadorLead({ env: ENV_SOLO_BACKOFFICE, fetch: f.impl })(solicitud());
+    assert.deepEqual(await leer(res), { status: 502, cuerpo: { ok: false, error: "no-se-guardo" } }, String(status));
+    assert.equal(log.error.at(-1), `lead: falló el registro en el back office: ${status}`);
+  }
+  sinDatosPrivados(log.error);
+});
+
+test("con los dos destinos, basta con que uno guarde; el que falló queda registrado", async (t) => {
+  const log = consola(t);
+  const sinRespuesta = () => {
+    throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+  };
+  for (const [cambios, registro] of [
+    [{ intake: json(500, {}) }, /back office: 500$/],
+    [{ intake: sinRespuesta }, /back office: TimeoutError$/],
+    [{ items: json(404, { error: { code: "itemNotFound" } }) }, /lista.*404.*itemNotFound/],
+    [{ token: json(401, { error: "invalid_client" }) }, /token de Graph.*invalid_client/],
+  ] as const) {
+    const f = fetchFalso(cambios);
+    const res = await crearManejadorLead({ env: ENV_AMBOS, fetch: f.impl })(solicitud(CUERPO_COMPLETO));
+    assert.deepEqual(await leer(res), { status: 200, cuerpo: { ok: true } }, String(registro));
+    assert.match(log.error.at(-1) ?? "", registro);
+  }
+  assert.equal(log.error.length, 4);
+  sinDatosPrivados(log.error);
+});
+
+test("los dos destinos fallan: 502", async (t) => {
+  const log = consola(t);
+  const f = fetchFalso({ intake: json(500, {}), items: json(500, {}) });
+  const res = await crearManejadorLead({ env: ENV_AMBOS, fetch: f.impl })(solicitud());
+  assert.deepEqual(await leer(res), { status: 502, cuerpo: { ok: false, error: "no-se-guardo" } });
+  assert.equal(log.error.length, 2);
+  sinDatosPrivados(log.error);
+});
+
+test("los dos destinos se escriben a la vez", async (t) => {
+  consola(t);
+  // Ninguno contesta hasta que los dos recibieron lo suyo: uno tras otro, esto no terminaría.
+  let recibidos = 0;
+  let liberar = () => {};
+  const ambos = new Promise<void>((resolve) => (liberar = resolve));
+  const esperar = (status: number) => async () => {
+    if (++recibidos === 2) liberar();
+    await ambos;
+    return new Response(null, { status });
+  };
+  const f = fetchFalso({ intake: esperar(204), items: esperar(201) });
+  assert.equal((await crearManejadorLead({ env: ENV_AMBOS, fetch: f.impl })(solicitud())).status, 200);
+});
+
+test("con solo una variable del back office: registra cuál falta y sigue con SharePoint", async (t) => {
+  const log = consola(t);
+  for (const [falta, env] of [
+    ["LEADS_API_KEY", { ...ENV_AMBOS, LEADS_API_KEY: undefined }],
+    ["LEADS_API_URL", { ...ENV_AMBOS, LEADS_API_URL: "  " }],
+  ] as const) {
+    const f = fetchFalso();
+    assert.equal((await crearManejadorLead({ env, fetch: f.impl })(solicitud())).status, 200);
+    assert.deepEqual(tipos(f), ["items", "siteverify", "token"]);
+    assert.equal(log.error.at(-1), `lead: faltan variables de entorno: ${falta}`);
+  }
+  assert.equal(log.error.length, 2);
+});
+
+test("SharePoint a medias con el back office completo: registra lo que falta y guarda en el back office", async (t) => {
+  const log = consola(t);
+  const f = fetchFalso();
+  assert.equal((await crearManejadorLead({ env: { ...ENV_AMBOS, LEADS_LIST_ID: undefined }, fetch: f.impl })(solicitud())).status, 200);
+  assert.deepEqual(tipos(f), ["intake", "siteverify"]);
+  assert.deepEqual(log.error, ["lead: faltan variables de entorno: LEADS_LIST_ID"]);
+});
+
+test("ningún destino completo: 503", async (t) => {
+  const log = consola(t);
+  const f = fetchFalso();
+  for (const env of [{ TURNSTILE_SECRET_KEY: "secreto-turnstile" }, { TURNSTILE_SECRET_KEY: "secreto-turnstile", LEADS_API_URL: "https://api.ejemplo.test" }]) {
+    assert.deepEqual(await leer(await crearManejadorLead({ env, fetch: f.impl })(solicitud())), { status: 503, cuerpo: { ok: false, error: "sin-configurar" } });
+  }
+  const sharePoint = "M365_TENANT_ID, M365_CLIENT_ID, M365_CLIENT_SECRET, LEADS_SITE_ID, LEADS_LIST_ID";
+  assert.deepEqual(log.error, [`lead: faltan variables de entorno: ${sharePoint}`, `lead: faltan variables de entorno: LEADS_API_KEY, ${sharePoint}`]);
+  assert.equal(f.llamadas.length, 0);
+});
+
+test("sin TURNSTILE_SECRET_KEY no funciona aunque el back office esté completo", async (t) => {
+  const log = consola(t);
+  const f = fetchFalso();
+  assert.equal((await crearManejadorLead({ env: ENV_BACKOFFICE, fetch: f.impl })(solicitud())).status, 503);
+  assert.deepEqual(log.error, ["lead: faltan variables de entorno: TURNSTILE_SECRET_KEY"]);
+  assert.equal(f.llamadas.length, 0);
 });
