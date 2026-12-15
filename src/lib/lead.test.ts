@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cotizacionDe, detallePlan, submitLead } from "./lead.ts";
+import { cotizacionDe, submitLead } from "./lead.ts";
 import type { LeadContexto, LeadFields } from "./lead.ts";
 
 const fields: LeadFields = {
@@ -44,7 +44,6 @@ test("envía los campos como JSON a /api/lead y devuelve ok", async () => {
     pais: "Costa Rica",
     codigoPais: "CR",
     idioma: "es",
-    plan: "No eligió plan en la sección de precios",
     turnstile: "token-turnstile",
   });
 });
@@ -57,16 +56,21 @@ test("ya no usa Web3Forms ni hCaptcha", async () => {
   assert.ok(!f.calls[0].url.includes("web3forms"));
 });
 
-test("envía el idioma de la página y el plan que armó en Precios, en ese idioma", async () => {
+test("envía el idioma de la página y el plan que armó en Precios, en datos", async () => {
   const f = recordingFetch(json(200, { ok: true }));
   await submitLead(fields, { idioma: "en", plan: { period: "anual", users: 5 } }, f.impl);
   const body = JSON.parse(String(f.calls[0].init.body));
   assert.equal(body.idioma, "en");
-  assert.equal(body.plan, "Annual");
-  assert.equal(body.usuarios, "5");
-  assert.equal(body.total, "$850 per year, VAT included");
-  // Lo mismo en datos, sin idioma, para el back office.
   assert.deepEqual(body.cotizacion, { periodo: "anual", volumen: false, usuarios: 5, totalUsd: 850 });
+  // El plan ya no va también en texto: el back office lo muestra en el idioma de quien lo lee.
+  for (const viejo of ["plan", "usuarios", "total"]) assert.equal(viejo in body, false, viejo);
+});
+
+test("precio por volumen: va sin cantidad ni total", async () => {
+  const f = recordingFetch(json(200, { ok: true }));
+  await submitLead(fields, { idioma: "es", plan: { period: "mensual", users: 11 } }, f.impl);
+  const body = JSON.parse(String(f.calls[0].init.body));
+  assert.deepEqual(body.cotizacion, { periodo: "mensual", volumen: true, usuarios: null, totalUsd: null });
 });
 
 test("cotizacionDe: mensual cotizado, precio por volumen y sin plan", () => {
@@ -81,26 +85,6 @@ test("un país que no está en la lista se envía sin código", async () => {
   const body = JSON.parse(String(f.calls[0].init.body));
   assert.equal(body.pais, "Atlántida");
   assert.equal("codigoPais" in body, false);
-});
-
-test("detallePlan en español: anual, mensual cotizado y precio por volumen", () => {
-  assert.deepEqual(detallePlan({ period: "anual", users: 5 }, "es"), { plan: "Anual", usuarios: "5", total: "$850 al año, IVA incluido" });
-  assert.deepEqual(detallePlan({ period: "mensual", users: 3 }, "es"), { plan: "Mensual", usuarios: "3", total: "$65 al mes, IVA incluido" });
-  assert.deepEqual(detallePlan({ period: "mensual", users: 11 }, "es"), {
-    plan: "Mensual",
-    usuarios: "Más de 10",
-    total: "Precio por volumen (pide propuesta)",
-  });
-});
-
-test("detallePlan en inglés: mensual cotizado, precio por volumen y sin plan", () => {
-  assert.deepEqual(detallePlan({ period: "mensual", users: 3 }, "en"), { plan: "Monthly", usuarios: "3", total: "$65 per month, VAT included" });
-  assert.deepEqual(detallePlan({ period: "anual", users: 11 }, "en"), {
-    plan: "Annual",
-    usuarios: "More than 10",
-    total: "Volume pricing (asks for a proposal)",
-  });
-  assert.deepEqual(detallePlan(null, "en"), { plan: "Did not choose a plan in the pricing section" });
 });
 
 test("envía con timeout de 15 s", async () => {

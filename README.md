@@ -23,26 +23,29 @@ El formulario de demo funciona completo en local sin configurar nada: `pnpm dev`
 ninguna parte y muestra en la terminal lo que habría guardado.
 
 Para que guarde en un PortalAPI local, en `.env.local`: `LEADS_API_URL=http://localhost:701`, `LEADS_API_KEY` con la
-llave que ese PortalAPI tenga en `Leads:IntakeKey`, y `LEADS_DRY_RUN=0`. No hacen falta las variables de SharePoint.
+llave que ese PortalAPI tenga en `Leads:IntakeKey`, y `LEADS_DRY_RUN=0`.
 
 ## Formulario de demo
 
 El formulario envía la solicitud a la función de Vercel `api/lead.ts` (lógica en `src/server/lead.ts`), que verifica
-el token de Cloudflare Turnstile (widget "Nildu landing - demo form", modo Managed) y guarda la solicitud. Hay dos
-destinos, y mientras se pasa de SharePoint al back office se escribe en los dos a la vez:
+el token de Cloudflare Turnstile (widget "Nildu landing - demo form", modo Invisible) y la guarda en el back office
+(sección Leads), el único destino: `POST {LEADS_API_URL}/leads/intake` de PortalAPI, con la llave en `X-Job-Key`. Solo
+un 204 quiere decir que se guardó; si no, la persona ve el error con el correo y el WhatsApp, y la falla queda en los
+logs de la función en Vercel, sin datos de la persona. El aviso por correo al equipo lo manda solo PortalAPI, a quienes
+tenga en `Leads__NotifyTo`.
 
-- **Back office** (sección Leads): `POST {LEADS_API_URL}/leads/intake` de PortalAPI, con la llave en `X-Job-Key`. Solo un
-  204 quiere decir que se guardó. PortalAPI manda el aviso por correo al equipo.
-- **SharePoint**: con Microsoft Graph (app "Nildu landing - demo form" en Microsoft Entra, con permiso Sites.Selected
-  solo sobre el sitio "Comercial"), agrega una fila a la lista "Leads from Landing". El aviso por correo a info@nildu.com
-  lo manda el flow de Power Automate "Leads from Landing - email notice" (de root@nildu.com) cuando se crea la fila, con
-  todos los campos y Reply-To al interesado; así la app no tiene ningún permiso de correo. La lista tiene una vista de
-  tablero (Kanban) por Status. La configuración completa está en `C:\NLD\DEMO-FORM-M365-TURNSTILE-GUIDE.md`.
+A qué back office llega cada envío lo dicen las variables de Vercel:
 
-Cada destino se usa solo si tiene todas sus variables (abajo): sin las del back office todo va a SharePoint, y para
-retirar SharePoint basta con quitar las suyas. Con que uno de los dos guarde la solicitud, la persona ve que se envió; si
-no la guarda ninguno, ve el error con el correo y WhatsApp. Cada falla queda en los logs de la función en Vercel, sin
-datos de la persona, aunque el otro destino sí haya guardado.
+- **Producción** (rama `main`: nildu.com, www.nildu.com y nildu-vet-connect.vercel.app): el PortalAPI de producción.
+- **QA** (nildu-vet-connect-qa.vercel.app, la dirección fija de la Preview de la rama `qa`): el PortalAPI de QA,
+  `https://qa-nilduportalapi.azurewebsites.net`.
+
+El token de Turnstile solo vale si se resolvió en uno de esos cuatro dominios (`DOMINIOS` en `src/server/lead.ts`, que
+deben ser los mismos del widget en Cloudflare). Las demás direcciones de Vercel (las `-git-…` de cada rama) no pueden
+enviar el formulario.
+
+La lista "Leads from Landing" de SharePoint, su flow de Power Automate y la app "Nildu landing - demo form" de Microsoft
+Entra se retiraron el 2026-12-14 (el widget de Turnstile del mismo nombre sigue en uso).
 
 ## Google Analytics
 
@@ -65,24 +68,18 @@ Del navegador (`.env`, que está en el repositorio):
 
 Si Vercel define alguna de estas variables, gana sobre `.env`.
 
-Del servidor (función `/api/lead`): en Vercel, en el proyecto, para Production y Preview; en local, en `.env.local`
-(git la ignora). Nunca en `.env`. Ver `.env.example`.
+Del servidor (función `/api/lead`): en Vercel, en el proyecto, para Production y para la Preview de la rama `qa`; en
+local, en `.env.local` (git la ignora). Nunca en `.env`. Ver `.env.example`.
 
 | Variable | Uso |
 |---|---|
 | `TURNSTILE_SECRET_KEY` | Secreta. Llave secreta del widget de Turnstile. En local, la de prueba `1x0000000000000000000000000000000AA`. |
-| `LEADS_API_URL` | Back office: dirección de PortalAPI, sin barra al final. |
-| `LEADS_API_KEY` | Secreta. Back office: la llave con que PortalAPI recibe las solicitudes (`Leads:IntakeKey` de su lado). |
-| `M365_TENANT_ID` | SharePoint, como las cuatro que siguen. ID del directorio (tenant) de Microsoft 365. |
-| `M365_CLIENT_ID` | ID de la aplicación "Nildu landing - demo form" en Microsoft Entra. |
-| `M365_CLIENT_SECRET` | Secreta. Secreto de esa aplicación; vence, hay que renovarlo antes. |
-| `LEADS_SITE_ID` | ID del sitio de SharePoint donde está la lista (el texto completo, con sus dos comas). |
-| `LEADS_LIST_ID` | ID de la lista "Leads from Landing". |
-| `LEADS_DRY_RUN` | `1`: no escribe en ninguna parte, solo registra lo que escribiría. Solo para desarrollo; nunca en Vercel. |
+| `LEADS_API_URL` | Dirección de PortalAPI, sin barra al final. En Production, la de producción; en la Preview de la rama `qa`, `https://qa-nilduportalapi.azurewebsites.net`. |
+| `LEADS_API_KEY` | Secreta. La llave con que ese PortalAPI recibe las solicitudes (`Leads:IntakeKey` de su lado). |
+| `LEADS_DRY_RUN` | `1`: no llama al back office, solo registra lo que le enviaría. Solo para desarrollo; nunca en Vercel. |
 
-Hacen falta `TURNSTILE_SECRET_KEY` y las variables de al menos un destino: las dos del back office o las cinco de
-SharePoint. Si no, la función responde 503. Si a un destino le falta solo una parte, no se usa. En los dos casos el log
-nombra las que faltan.
+Hacen falta las tres: `TURNSTILE_SECRET_KEY`, `LEADS_API_URL` y `LEADS_API_KEY` (con `LEADS_DRY_RUN=1`, solo la
+primera). Si falta alguna, la función responde 503 y el log nombra las que faltan, nunca sus valores.
 
 ## SEO
 

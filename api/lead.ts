@@ -4,10 +4,10 @@
 // Cada archivo de api/ se vuelve una función; el código compartido va fuera de api/ (o en un archivo que empiece
 // con "_"). El import lleva .js porque Vercel compila los .ts a .js; TypeScript lo resuelve al .ts.
 //
-// Las variables (TURNSTILE_SECRET_KEY, M365_*, LEADS_*) se configuran en Vercel; ver .env.example y el README.
+// Las variables (TURNSTILE_SECRET_KEY y LEADS_*) se configuran en Vercel; ver .env.example y el README.
 import { crearManejadorLead } from "../src/server/lead.js";
 
-// Una sola instancia por proceso: guarda el token de Microsoft Graph entre solicitudes mientras el proceso viva.
+// Se crea una vez por proceso; las variables se leen en cada solicitud.
 const manejarLead = crearManejadorLead({ env: process.env, fetch });
 
 // Firma Web (Request → Response) del runtime de Node.js de Vercel (vercel.com/docs/functions/runtimes/node-js).

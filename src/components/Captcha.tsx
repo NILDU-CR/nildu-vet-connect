@@ -24,9 +24,9 @@ declare global {
 // imágenes, rompecabezas ni casillas, y la persona no tiene que hacer nada. Antes estaba en modo Managed, cuyo recuadro
 // tenía los enlaces "Privacidad" y "Ayuda" de Cloudflare demasiado pequeños (WCAG 2.5.8). El modo se cambia en
 // Cloudflare, no aquí; el modo Invisible obliga a citar el Turnstile Privacy Addendum en /privacidad.
-// Widget "Nildu landing - demo form" en la cuenta de Cloudflare de Nildu, para nildu.com, www.nildu.com y
-// nildu-vet-connect.vercel.app. La llave del sitio es pública; la secreta está en Vercel (TURNSTILE_SECRET_KEY) y con
-// ella la función /api/lead verifica el token. En localhost el widget real no carga, así que se usa la llave de prueba
+// Widget "Nildu landing - demo form" en la cuenta de Cloudflare de Nildu, para nildu.com, www.nildu.com,
+// nildu-vet-connect.vercel.app y nildu-vet-connect-qa.vercel.app (la dirección fija de QA, rama qa). La llave del sitio
+// es pública; la secreta está en Vercel (TURNSTILE_SECRET_KEY) y con ella la función /api/lead verifica el token. En localhost el widget real no carga, así que se usa la llave de prueba
 // invisible de Cloudflare, que siempre pasa (developers.cloudflare.com/turnstile/troubleshooting/testing/); el servidor
 // de desarrollo usa la secreta de prueba que la acepta (vite-plugins/api-lead.ts).
 // Es una función y no una constante: este archivo también se carga en el build, en Node, donde no hay location.
