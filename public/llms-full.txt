@@ -1,0 +1,319 @@
+# Nildu
+
+> Nildu es un software en la nube para administrar veterinarias: agenda, expediente clínico, facturación con factura electrónica ante Hacienda (Costa Rica), inventario, tareas y reportes, en un solo sistema que funciona en el navegador.
+> Nildu is cloud-based practice management software for veterinary clinics: scheduling, medical records, invoicing with Costa Rica electronic invoicing (Hacienda), inventory, tasks and reports, in one system that runs in the browser.
+
+Este archivo resume, en texto plano, lo que publica www.nildu.com sobre Nildu. La versión en español va primero y la versión en inglés después. Si algo difiere, mandan las páginas del sitio.
+This file summarizes, in plain text, what www.nildu.com publishes about Nildu. The Spanish version comes first and the English version after it. If anything differs, the website pages prevail.
+
+Last updated / Última actualización: 2026-12-19
+
+## Español
+
+### Qué es Nildu
+
+Nildu es un software de gestión para veterinarias (software veterinario) en la nube. Reúne en un mismo sistema la agenda, el expediente clínico, la facturación con factura electrónica ante Hacienda (Costa Rica), el inventario, las tareas del equipo y los reportes. Lo que se registra en la consulta llega a la caja y al inventario. Funciona en el navegador, en nildu.app, desde la computadora, la tablet o el celular. Está pensado para veterinarias de Costa Rica.
+
+### Para quién es
+
+Para veterinarias, desde un consultorio con una sola persona hasta veterinarias con varios profesionales, consultorios y sucursales. Cada persona del equipo con acceso a Nildu es un usuario.
+
+### Módulos
+
+Agenda:
+- Citas por profesional y consultorio, con la disponibilidad a la vista.
+- El cliente recibe un correo cuando la veterinaria crea, mueve o cancela su cita.
+- Vistas de mes, semana y día; reprogramar arrastrando la cita.
+- Horarios y disponibilidad por profesional; motivos de cita configurables.
+
+Expediente clínico:
+- Cada consulta usa el formulario de su tipo, con los signos vitales comparados contra su rango normal.
+- Vacunas con lote y próxima dosis, incluidas las aplicadas en otra veterinaria.
+- Desparasitaciones y medicamentos.
+- Curva de peso y archivos adjuntos.
+
+Facturación:
+- El botón Cobrar pasa la consulta a caja.
+- Factura electrónica, tiquete electrónico y notas de crédito y débito ante Hacienda; el cliente recibe el XML y el PDF por correo.
+- Cumple la versión 4.4 de la factura electrónica de Hacienda.
+- Pago dividido: efectivo, tarjeta, SINPE Móvil o transferencia.
+- Abonos y ventas a crédito.
+- Totales del día por sucursal.
+
+Inventario:
+- Existencias por sucursal y bodega, con lotes y vencimientos.
+- Lo que se vende se rebaja solo del inventario.
+- Alertas de reorden, por vencer y vencido; kárdex por artículo.
+- Código CABYS e impuesto por artículo.
+- Importación del catálogo desde Excel.
+
+Tareas:
+- Tablero del equipo con columnas por estado; las tarjetas se mueven arrastrando.
+- Cada tarea lleva responsable, fecha de vencimiento, prioridad y etiquetas.
+- Puede quedar ligada a un cliente o a un paciente.
+- Comentarios e historial de cambios.
+
+Reportes:
+- El inicio muestra clientes y pacientes activos, citas de hoy y de la semana, y tareas atrasadas y pendientes.
+- Reporte de citas y reporte de pacientes en Excel.
+
+### Factura electrónica en Costa Rica
+
+- Nildu emite factura electrónica, tiquete electrónico y notas de crédito y débito electrónicas ante el Ministerio de Hacienda de Costa Rica.
+- Cumple la versión 4.4 de la factura electrónica de Hacienda.
+- Cada producto y servicio lleva su código CABYS.
+- Se registran los pagos por SINPE Móvil.
+- Se factura en colones o en dólares, con el tipo de cambio del Banco Central de Costa Rica (BCCR).
+- La factura electrónica está incluida en el plan; no cuesta aparte.
+- Para activarla, la veterinaria necesita su llave criptográfica de Hacienda (archivo .p12) con su PIN, y su usuario y contraseña de Hacienda. Nildu usa esos datos solo para firmar los comprobantes de la veterinaria y enviarlos a Hacienda.
+- La factura electrónica ante Hacienda es solo para Costa Rica. En otros países se puede facturar desde Nildu, pero los comprobantes no tienen validez fiscal.
+
+### Precio
+
+- Un solo plan, con todo incluido: factura electrónica, inventario y caja. Se paga por el equipo, no por funciones.
+- Mensual: USD 65 al mes, IVA incluido, con 3 usuarios. Cada usuario adicional, USD 10 al mes.
+- Anual: USD 650 al año, IVA incluido (2 meses gratis), con 3 usuarios. Cada usuario adicional, USD 100 al año.
+- Con más de 10 usuarios: precio por volumen, con una propuesta a la medida.
+- Los precios están en dólares estadounidenses y son los publicados en www.nildu.com.
+
+### Dónde funciona
+
+- En el navegador: no se instala nada ni hace falta un servidor en la veterinaria. Se ingresa con un usuario desde la recepción, el consultorio o la casa.
+- Computadora (Windows o Mac), tablet (iPad o Android) y celular (iPhone o Android).
+- Configuración compatible publicada en los términos: Windows 11, macOS 26, iOS 26 y Android 16, o posteriores; Google Chrome 158, Microsoft Edge 157 y Safari 27, o posteriores.
+
+### Datos, seguridad y privacidad
+
+- Los datos de la veterinaria son suyos. Nildu los guarda y los procesa solo para prestar el servicio; no los vende, no los usa para publicidad ni los comparte con otras veterinarias.
+- Medidas de seguridad: conexiones cifradas, cuentas individuales con permisos por rol, bloqueo tras varios intentos fallidos de inicio de sesión, copias de seguridad y registro de accesos.
+- El soporte de Nildu solo accede a la cuenta de una veterinaria a solicitud directa del suscriptor, y cada ingreso y acción queda registrado.
+- Los datos se alojan en la nube, en centros de datos fuera de Costa Rica.
+- La veterinaria puede descargar en cualquier momento los reportes de citas y de pacientes en Excel, y pedir una copia de sus datos en un formato de uso común.
+- Los términos se rigen por las leyes de la República de Costa Rica.
+- Detalle: https://www.nildu.com/privacidad y https://www.nildu.com/terminos
+- En inglés, como traducción de referencia (vale el texto en español): https://www.nildu.com/privacy y https://www.nildu.com/terms
+
+### Idiomas
+
+Español e inglés.
+
+### Cómo empezar
+
+Se solicita una demo en www.nildu.com (o por correo o WhatsApp) y el equipo de Nildu configura la veterinaria.
+
+### Preguntas frecuentes
+
+¿Qué es Nildu?
+Un software en la nube para administrar veterinarias: agenda, expediente clínico, facturación con factura electrónica ante Hacienda, inventario, tareas y reportes, en un solo sistema.
+
+¿Cuánto cuesta Nildu?
+USD 65 al mes, IVA incluido, con 3 usuarios; cada usuario adicional cuesta USD 10 al mes. El plan anual cuesta USD 650 (2 meses gratis). Con más de 10 usuarios hay precio por volumen.
+
+¿Nildu hace factura electrónica de Hacienda?
+Sí. Emite factura y tiquete electrónicos y notas de crédito y débito ante Hacienda, y el cliente recibe el XML y el PDF por correo. Está incluida en el plan.
+
+¿Nildu cumple la versión 4.4 de la factura electrónica?
+Sí. Cumple la versión 4.4 de la factura electrónica de Hacienda: cada producto y servicio lleva su código CABYS, se registran los pagos por SINPE Móvil y se factura en colones o en dólares con el tipo de cambio del Banco Central de Costa Rica (BCCR).
+
+¿Puedo facturar en dólares?
+Sí. Se factura en colones o en dólares, con el tipo de cambio del Banco Central de Costa Rica (BCCR).
+
+¿La factura electrónica cuesta aparte?
+No, va incluida en el plan.
+
+¿Qué necesito para la factura electrónica?
+La llave criptográfica de Hacienda (archivo .p12) con su PIN, y el usuario y la contraseña de Hacienda.
+
+¿Funciona fuera de Costa Rica?
+Sí, pero la factura electrónica ante Hacienda es solo para Costa Rica: en otros países los comprobantes que emite Nildu no tienen validez fiscal.
+
+¿Tengo que instalar algo?
+No. Nildu funciona en el navegador, en computadora, tablet o celular.
+
+¿Qué cuenta como usuario?
+Cada persona del equipo con acceso a Nildu es un usuario.
+
+¿El precio incluye IVA?
+Sí, el precio ya incluye el IVA.
+
+¿Nildu registra pagos con SINPE Móvil?
+Sí. En caja se puede dividir un pago entre efectivo, tarjeta, SINPE Móvil y transferencia.
+
+¿Nildu maneja inventario con lotes y vencimientos?
+Sí: existencias por sucursal y bodega, lotes, vencimientos, alertas de reorden y kárdex por artículo. Lo que se vende se rebaja solo.
+
+¿De quién son los datos?
+De la veterinaria. Nildu no los vende, no los usa para publicidad ni los comparte con otras veterinarias.
+
+¿En qué idiomas está?
+En español e inglés.
+
+¿Cómo empiezo?
+Solicitas la demo y el equipo de Nildu configura tu veterinaria.
+
+### Contacto y enlaces
+
+- Sitio: https://www.nildu.com/ (en inglés: https://www.nildu.com/en)
+- Aplicación: https://nildu.app
+- Información y ventas: info@nildu.com
+- Soporte: soporte@nildu.com, https://www.nildu.com/soporte
+- WhatsApp: +506 8788 0772 (https://wa.me/50687880772)
+- LinkedIn: https://www.linkedin.com/company/nildu/
+- Facebook: https://www.facebook.com/nildu
+- Instagram: https://www.instagram.com/nilduvet
+- X: https://x.com/nilduvet
+
+## English
+
+### What Nildu is
+
+Nildu is cloud-based practice management software for veterinary clinics. It brings the schedule, medical records, invoicing with Costa Rica electronic invoicing (Hacienda), inventory, team tasks and reports together in one system. What is recorded in the visit reaches the till and the inventory. It runs in the browser, at nildu.app, on a computer, tablet or phone. It is designed for veterinary clinics in Costa Rica.
+
+### Who it is for
+
+Veterinary clinics, from a one-person practice to clinics with several providers, exam rooms and branches. Each person on the team with access to Nildu is one user.
+
+### Modules
+
+Schedule:
+- Appointments by provider and exam room, with availability at a glance.
+- The client gets an email when the clinic creates, moves or cancels their appointment.
+- Month, week and day views; drag to reschedule.
+- Hours and availability per provider; configurable appointment reasons.
+
+Medical records:
+- Each visit uses the form for its type, with vital signs compared against their normal range.
+- Vaccines with lot and next dose, including vaccines given at another clinic.
+- Deworming and medications.
+- Weight curve and attached files.
+
+Invoicing:
+- The Charge button sends the visit to the till.
+- Electronic invoices, electronic receipts (tiquetes), and credit and debit notes with Hacienda; the client gets the XML and PDF by email.
+- It meets version 4.4 of Hacienda's electronic invoicing.
+- Split payment: cash, card, SINPE Móvil or bank transfer.
+- Deposits and sales on credit.
+- Daily totals by branch.
+
+Inventory:
+- Stock by branch and warehouse, with lots and expiry dates.
+- What is sold is deducted from inventory automatically.
+- Reorder, expiring and expired alerts; stock ledger per item.
+- CABYS code and tax per item.
+- Catalog import from Excel.
+
+Tasks:
+- A team board with status columns; cards are moved by dragging.
+- Each task has an owner, a due date, a priority and labels.
+- Tasks can be linked to a client or a patient.
+- Comments and change history.
+
+Reports:
+- The home page shows active clients and patients, today's and this week's appointments, and overdue and pending tasks.
+- Appointments report and patients report in Excel.
+
+### Electronic invoicing in Costa Rica
+
+- Nildu issues electronic invoices, electronic receipts, and electronic credit and debit notes with Costa Rica's Ministry of Finance (Hacienda).
+- It meets version 4.4 of Hacienda's electronic invoicing.
+- Every product and service carries its CABYS code.
+- SINPE Móvil payments are recorded.
+- Invoices can be issued in colones or US dollars, at the Central Bank of Costa Rica (BCCR) exchange rate.
+- Electronic invoicing is included in the plan at no extra cost.
+- To enable it, the clinic needs its Hacienda cryptographic key (.p12 file) with its PIN, plus its Hacienda username and password. Nildu uses these only to sign the clinic's documents and submit them to Hacienda.
+- Electronic invoicing with Hacienda is only available in Costa Rica. In other countries you can invoice from Nildu, but the documents have no tax validity.
+
+### Pricing
+
+- One plan with everything included: electronic invoicing, inventory and till. You pay for your team, not for features.
+- Monthly: USD 65 per month, VAT included, with 3 users. Each additional user, USD 10 per month.
+- Annual: USD 650 per year, VAT included (2 months free), with 3 users. Each additional user, USD 100 per year.
+- More than 10 users: volume pricing, with a tailored proposal.
+- Prices are in US dollars and are the ones published at www.nildu.com.
+
+### Where it runs
+
+- In the browser: nothing to install and no server at the clinic. Sign in from the front desk, the exam room or home.
+- Computer (Windows or Mac), tablet (iPad or Android) and phone (iPhone or Android).
+- Supported configuration published in the terms: Windows 11, macOS 26, iOS 26 and Android 16, or later; Google Chrome 158, Microsoft Edge 157 and Safari 27, or later.
+
+### Data, security and privacy
+
+- The clinic's data belongs to the clinic. Nildu stores and processes it only to provide the service; it does not sell it, use it for advertising or share it with other clinics.
+- Security measures: encrypted connections, individual accounts with role-based permissions, lockout after several failed sign-in attempts, backups and access logging.
+- Nildu support only accesses a clinic's account at the subscriber's direct request, and every sign-in and action is logged.
+- Data is hosted in the cloud, in data centers outside Costa Rica.
+- The clinic can download its appointment and patient reports in Excel at any time, and request a copy of its data in a commonly used format.
+- The terms are governed by the laws of the Republic of Costa Rica.
+- Details, as reference translations: https://www.nildu.com/privacy and https://www.nildu.com/terms
+- The Spanish versions prevail: https://www.nildu.com/privacidad and https://www.nildu.com/terminos
+
+### Languages
+
+Spanish and English.
+
+### Getting started
+
+Request a demo at www.nildu.com (or by email or WhatsApp) and the Nildu team sets up the clinic.
+
+### Frequently asked questions
+
+What is Nildu?
+Cloud-based software for running a veterinary clinic: schedule, medical records, invoicing with Costa Rica electronic invoicing (Hacienda), inventory, tasks and reports, in one system.
+
+How much does Nildu cost?
+USD 65 per month, VAT included, with 3 users; each additional user costs USD 10 per month. The annual plan costs USD 650 (2 months free). Volume pricing applies above 10 users.
+
+Does Nildu do Costa Rica electronic invoicing (Hacienda)?
+Yes. It issues electronic invoices and receipts, and credit and debit notes, with Hacienda, and the client gets the XML and PDF by email. It is included in the plan.
+
+Does Nildu meet version 4.4 of electronic invoicing?
+Yes. It meets version 4.4 of Hacienda's electronic invoicing: every product and service carries its CABYS code, SINPE Móvil payments are recorded, and invoices can be issued in colones or US dollars at the Central Bank of Costa Rica (BCCR) exchange rate.
+
+Can I invoice in US dollars?
+Yes. Invoices can be issued in colones or US dollars, at the Central Bank of Costa Rica (BCCR) exchange rate.
+
+Does electronic invoicing cost extra?
+No, it is included in the plan.
+
+What do I need for electronic invoicing?
+Your Hacienda cryptographic key (.p12 file) with its PIN, plus your Hacienda username and password.
+
+Does it work outside Costa Rica?
+Yes, but electronic invoicing with Hacienda is only for Costa Rica: in other countries the documents Nildu issues have no tax validity.
+
+Do I need to install anything?
+No. Nildu runs in the browser, on a computer, tablet or phone.
+
+What counts as a user?
+Each person on your team with access to Nildu is one user.
+
+Does the price include VAT?
+Yes, VAT is already included in the price.
+
+Does Nildu record SINPE Móvil payments?
+Yes. At the till a payment can be split between cash, card, SINPE Móvil and bank transfer.
+
+Does Nildu handle inventory with lots and expiry dates?
+Yes: stock by branch and warehouse, lots, expiry dates, reorder alerts and a stock ledger per item. What is sold is deducted automatically.
+
+Who owns the data?
+The clinic. Nildu does not sell it, use it for advertising or share it with other clinics.
+
+Which languages is it available in?
+Spanish and English.
+
+How do I get started?
+Request a demo and the Nildu team sets up your clinic.
+
+### Contact and links
+
+- Website: https://www.nildu.com/en (Spanish: https://www.nildu.com/)
+- App: https://nildu.app
+- Sales and general information: info@nildu.com
+- Support: support@nildu.com, https://www.nildu.com/support
+- WhatsApp: +506 8788 0772 (https://wa.me/50687880772)
+- LinkedIn: https://www.linkedin.com/company/nildu/
+- Facebook: https://www.facebook.com/nildu
+- Instagram: https://www.instagram.com/nilduvet
+- X: https://x.com/nilduvet

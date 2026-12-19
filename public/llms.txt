@@ -1,0 +1,57 @@
+# Nildu
+
+> Nildu es un software en la nube para administrar veterinarias: agenda, expediente clínico, facturación con factura electrónica ante Hacienda (Costa Rica), inventario, tareas y reportes, en un solo sistema que funciona en el navegador.
+> Nildu is cloud-based practice management software for veterinary clinics: scheduling, medical records, invoicing with Costa Rica electronic invoicing (Hacienda), inventory, tasks and reports, in one system that runs in the browser.
+
+Datos clave:
+
+- Qué es: software de gestión para veterinarias (software veterinario), en la nube. Se usa en nildu.app desde la computadora, la tablet o el celular; no se instala nada ni hace falta un servidor en la veterinaria.
+- Módulos: agenda, expediente clínico, facturación, inventario, tareas y reportes, conectados: lo que se registra en la consulta llega a la caja y al inventario.
+- Factura electrónica: factura, tiquete, notas de crédito y débito electrónicas ante el Ministerio de Hacienda de Costa Rica; el cliente recibe el XML y el PDF por correo. Está incluida en el plan. Fuera de Costa Rica se puede facturar desde Nildu, pero los comprobantes no tienen validez fiscal.
+- Hacienda: cumple la versión 4.4 de la factura electrónica de Hacienda: cada producto y servicio lleva su código CABYS, se registran los pagos por SINPE Móvil y se factura en colones o en dólares con el tipo de cambio del Banco Central de Costa Rica (BCCR).
+- Precio: USD 65 al mes, IVA incluido, con 3 usuarios; cada usuario adicional, USD 10 al mes. Plan anual: USD 650 al año (2 meses gratis); cada usuario adicional, USD 100 al año. Con más de 10 usuarios, precio por volumen con propuesta aparte. Un solo plan con todo incluido: factura electrónica, inventario y caja.
+- Idiomas: español e inglés.
+- Para empezar: se solicita una demo y el equipo de Nildu configura la veterinaria.
+- Datos: los datos de la veterinaria son suyos; Nildu no los vende, no los usa para publicidad ni los comparte con otras veterinarias.
+- Nombre y dominios oficiales: Nildu (N-i-l-d-u). Sitio: www.nildu.com. Aplicación: nildu.app.
+
+Key facts:
+
+- What it is: cloud-based veterinary practice management software. Used at nildu.app from a computer, tablet or phone; nothing to install and no server at the clinic.
+- Modules: schedule, medical records, invoicing, inventory, tasks and reports, all connected: what is recorded in the visit reaches the till and the inventory.
+- Electronic invoicing: electronic invoices, receipts (tiquetes), credit and debit notes with Costa Rica's Ministry of Finance (Hacienda); the client gets the XML and PDF by email. Included in the plan. Outside Costa Rica you can invoice from Nildu, but the documents have no tax validity.
+- Hacienda: it meets version 4.4 of Hacienda's electronic invoicing: every product and service carries its CABYS code, SINPE Móvil payments are recorded, and invoices can be issued in colones or US dollars at the Central Bank of Costa Rica (BCCR) exchange rate.
+- Pricing: USD 65 per month, VAT included, with 3 users; each additional user, USD 10 per month. Annual plan: USD 650 per year (2 months free); each additional user, USD 100 per year. More than 10 users: volume pricing with a separate proposal. One plan with everything included: electronic invoicing, inventory and till.
+- Languages: Spanish and English.
+- Getting started: request a demo and the Nildu team sets up the clinic.
+- Data: the clinic's data belongs to the clinic; Nildu does not sell it, use it for advertising or share it with other clinics.
+- Official name and domains: Nildu (N-i-l-d-u). Website: www.nildu.com. App: nildu.app.
+
+Last updated / Última actualización: 2026-12-19
+
+## Sitio / Website
+
+- [Nildu, software para veterinarias](https://www.nildu.com/): inicio en español, con módulos, precio, preguntas frecuentes y formulario de demo.
+- [Nildu, software for vet clinics](https://www.nildu.com/en): the same home page in English.
+- [Soporte](https://www.nildu.com/soporte) / [Support](https://www.nildu.com/support): canales de soporte / support channels.
+- [Términos del servicio](https://www.nildu.com/terminos) / [Terms of Service](https://www.nildu.com/terms): términos de uso, pagos y tratamiento de datos / terms of use, payments and data processing (the English version is a reference translation; the Spanish text prevails).
+- [Política de privacidad](https://www.nildu.com/privacidad) / [Privacy Policy](https://www.nildu.com/privacy): qué datos trata Nildu y cómo los protege / what data Nildu processes and how it protects it (the English version is a reference translation; the Spanish text prevails).
+- [Accesibilidad](https://www.nildu.com/accesibilidad) / [Accessibility](https://www.nildu.com/accessibility): declaración de accesibilidad / accessibility statement.
+- [Iniciar sesión en Nildu](https://nildu.app): la aplicación / the app.
+
+## Contacto / Contact
+
+- [info@nildu.com](mailto:info@nildu.com): información y ventas / sales and general information.
+- [soporte@nildu.com](mailto:soporte@nildu.com) / [support@nildu.com](mailto:support@nildu.com): soporte a clientes / customer support.
+- [WhatsApp +506 8788 0772](https://wa.me/50687880772): Costa Rica.
+
+## Perfiles oficiales / Official profiles
+
+- [LinkedIn](https://www.linkedin.com/company/nildu/)
+- [Facebook](https://www.facebook.com/nildu)
+- [Instagram](https://www.instagram.com/nilduvet)
+- [X](https://x.com/nilduvet)
+
+## Optional
+
+- [llms-full.txt](https://www.nildu.com/llms-full.txt): descripción completa, módulos, precio, seguridad de los datos y preguntas frecuentes, en español e inglés / full description, modules, pricing, data security and FAQ, in Spanish and English.

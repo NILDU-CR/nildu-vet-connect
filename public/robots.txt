@@ -11,7 +11,7 @@ User-agent: facebookexternalhit
 Allow: /
 
 # AI assistants. Nildu wants assistants to know it, cite it and link to it, so every AI crawler below
-# may read the whole site.
+# may read the whole site. Product facts in plain text: https://www.nildu.com/llms.txt
 
 # AI search and answers: crawlers that build AI search indexes, and fetches made when someone asks
 # an assistant about a page. Blocking them can keep Nildu out of answers in ChatGPT, Claude, Perplexity

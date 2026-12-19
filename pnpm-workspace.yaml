@@ -1,2 +1,5 @@
 packages:
   - "."
+
+# Espera de 24 h (1440 min) desde la publicación antes de instalar una versión nueva.
+minimumReleaseAge: 1440

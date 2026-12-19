@@ -21,7 +21,7 @@ import { PAGINAS } from "@/lib/rutas";
 
 // Fecha de la última actualización (AAAA-MM-DD). Va arriba, debajo del título, como en los términos y la privacidad, con
 // el formato de cada idioma: "30 de noviembre de 2026", "November 30, 2026".
-const ACTUALIZADA = "2026-12-14";
+const ACTUALIZADA = "2026-12-19";
 
 const fechaActualizada = (lang: Lang) =>
   new Intl.DateTimeFormat(lang === "es" ? "es-CR" : "en-US", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
