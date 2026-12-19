@@ -77,6 +77,11 @@ const OBLIGATORIOS = ["nombre", "apellido", "correo", "telefono", "veterinaria",
 // el servidor también.
 const CORREO = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$/;
 
+// El teléfono: solo números, de 7 a 15 (TELEFONO_PATRON en src/lib/validacion.ts). Una página que quedó abierta desde
+// antes puede enviarlo con espacios, guiones, paréntesis o "+": se quitan. Una letra no se acepta nunca.
+const TELEFONO = /^[0-9]{7,15}$/;
+const SEPARADORES_TELEFONO = /[\s+().-]/g;
+
 const responder = (status: number, cuerpo: Respuesta, encabezados: Record<string, string> = {}) =>
   new Response(JSON.stringify(cuerpo), {
     status,
@@ -117,6 +122,8 @@ export function validarLead(cuerpo: unknown): Validacion {
     lead[campo] = limpio;
   }
   if (!CORREO.test(lead.correo ?? "")) return null;
+  lead.telefono = (lead.telefono ?? "").replace(SEPARADORES_TELEFONO, "");
+  if (!TELEFONO.test(lead.telefono)) return null;
   if (cuerpo.idioma !== undefined) {
     if (cuerpo.idioma !== "es" && cuerpo.idioma !== "en") return null;
     lead.idioma = cuerpo.idioma;

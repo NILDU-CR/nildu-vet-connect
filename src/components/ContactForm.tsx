@@ -11,7 +11,7 @@ import { PAGINAS } from "@/lib/rutas";
 import type { LeadFields } from "@/lib/lead";
 import type { PlanElegido } from "@/lib/pricing";
 import { primaryButton } from "@/lib/styles";
-import { avisoDeCampo } from "@/lib/validacion";
+import { avisoDeCampo, soloNumeros, TELEFONO_PATRON } from "@/lib/validacion";
 import type { AvisoCampo } from "@/lib/validacion";
 import { AvisoCorreo, AvisoPestana } from "./Avisos";
 import Captcha from "./Captcha";
@@ -62,6 +62,7 @@ const textos = {
     aviso: {
       vacio: "Completa este campo.",
       correo: "Escribe un correo válido, por ejemplo correo@nildu.com.",
+      telefono: "Escribe un teléfono de 7 a 15 números.",
       pais: "Selecciona un país.",
     },
   },
@@ -89,6 +90,7 @@ const textos = {
     aviso: {
       vacio: "Please fill in this field.",
       correo: "Enter a valid email, for example name@nildu.com.",
+      telefono: "Enter a phone number of 7 to 15 digits.",
       pais: "Select a country.",
     },
   },
@@ -136,6 +138,16 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
   const alCambiar = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     const el = e.currentTarget;
     const nombre = el.name as Campo;
+    // El teléfono lleva solo números: una letra, un espacio o un "+" escritos, pegados o autocompletados no entran, y el
+    // cursor se queda donde estaba.
+    if (nombre === "telefono" && el instanceof HTMLInputElement) {
+      const limpio = soloNumeros(el.value);
+      if (limpio !== el.value) {
+        const cursor = soloNumeros(el.value.slice(0, el.selectionStart ?? el.value.length)).length;
+        el.value = limpio;
+        el.setSelectionRange(cursor, cursor);
+      }
+    }
     setValues({ ...values, [nombre]: el.value });
     if (!errores[nombre]) return;
     const aviso = revisar(el);
@@ -171,6 +183,9 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
         autoComplete={c.autoComplete}
         required
         maxLength={MAX_CAMPO}
+        // El teléfono: teclado de números en el celular y de 7 a 15 números (el aviso "telefono").
+        inputMode={c.name === "telefono" ? "numeric" : undefined}
+        pattern={c.name === "telefono" ? TELEFONO_PATRON : undefined}
         value={values[c.name]}
         onChange={alCambiar}
         // Solo el correo lleva ejemplo: muestra el formato que se espera. ink/85 sobre blanco: 4.8:1 (antes ink/50, 2.3:1).

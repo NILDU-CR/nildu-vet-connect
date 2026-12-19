@@ -28,7 +28,7 @@ const COTIZACION = { periodo: "anual", volumen: false, usuarios: 5, totalUsd: 85
 const CUERPO_COMPLETO = { ...CUERPO, codigoPais: "CR", cotizacion: COTIZACION };
 
 // Datos del lead que no deben aparecer en los registros, ni los secretos.
-const PRIVADO = ["ana@example.com", "8888 0000", "Vet Demo", "Mora", "secreto-turnstile", "token-turnstile", "llave-leads"];
+const PRIVADO = ["ana@example.com", "88880000", "Vet Demo", "Mora", "secreto-turnstile", "token-turnstile", "llave-leads"];
 
 type Llamada = { url: string; init: RequestInit };
 type Respondedor = (init: RequestInit) => Response | Promise<Response>;
@@ -160,7 +160,7 @@ test("back office: envía la solicitud con la llave en el encabezado y los datos
     FirstName: "Ana",
     LastName: "Mora",
     Email: "ana@example.com",
-    Phone: "+506 8888 0000",
+    Phone: "50688880000",
     Country: "Costa Rica",
     CountryCode: "CR",
     Language: "es",
@@ -267,6 +267,19 @@ test("validación: correo con el formato que acepta el navegador", () => {
   const con = (correo: string) => validarLead({ ...CUERPO, correo });
   for (const malo of ["ana", "ana@", "@vet.com", "ana @vet.com", "ana@vet..com", "ana@-vet.com", "ana@vet.com>"]) assert.equal(con(malo), null, malo);
   for (const bueno of ["ana@vet.com", "ana.mora+demo@vet.co.cr", "ana@vet"]) assert.notEqual(con(bueno), null, bueno);
+});
+
+test("validación: el teléfono lleva solo números, de 7 a 15; los separadores se quitan y una letra da 400", () => {
+  const con = (telefono: string) => validarLead({ ...CUERPO, telefono });
+  for (const malo of ["231783mI", "8888 OOOO", "abc", "123456", "1".repeat(16), "+506 8888 0000 ext 2", "8888_0000"]) assert.equal(con(malo), null, malo);
+  const telefono = (v: string) => {
+    const r = con(v);
+    return r && "lead" in r ? r.lead.telefono : null;
+  };
+  assert.equal(telefono("88880000"), "88880000");
+  assert.equal(telefono("+506 8888-0000"), "50688880000");
+  assert.equal(telefono("(+1) 555.123.4567"), "15551234567");
+  assert.equal(telefono("1".repeat(15)), "1".repeat(15));
 });
 
 test("validación: máximo 200 caracteres por campo y 2048 en el token", () => {
