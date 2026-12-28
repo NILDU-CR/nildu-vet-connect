@@ -6,7 +6,7 @@
 Este archivo resume, en texto plano, lo que publica www.nildu.com sobre Nildu. La versión en español va primero y la versión en inglés después. Si algo difiere, mandan las páginas del sitio.
 This file summarizes, in plain text, what www.nildu.com publishes about Nildu. The Spanish version comes first and the English version after it. If anything differs, the website pages prevail.
 
-Last updated / Última actualización: 2026-12-19
+Last updated / Última actualización: 2026-12-28
 
 ## Español
 
@@ -147,6 +147,9 @@ De la veterinaria. Nildu no los vende, no los usa para publicidad ni los compart
 
 ¿En qué idiomas está?
 En español e inglés.
+
+¿Puedo traer mis datos actuales?
+Sí. Puedes solicitar la base de datos a tu sistema actual y nuestro equipo te ayudará a importarla en Nildu.
 
 ¿Cómo empiezo?
 Solicitas la demo y el equipo de Nildu configura tu veterinaria.
@@ -302,6 +305,9 @@ The clinic. Nildu does not sell it, use it for advertising or share it with othe
 
 Which languages is it available in?
 Spanish and English.
+
+Can I bring my existing data?
+Yes. You can request the database from your current system, and our team will help you import it into Nildu.
 
 How do I get started?
 Request a demo and the Nildu team sets up your clinic.

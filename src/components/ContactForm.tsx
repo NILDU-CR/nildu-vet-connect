@@ -54,11 +54,10 @@ const textos = {
     // Antes decía "Puedes" y quedaba "Puedes escribe a…".
     captchaFallo: "No se pudo cargar la verificación. Para enviar tu solicitud,",
     enviando: "Enviando…",
-    demo: "Agenda una demo",
+    demo: "Solicitar demo",
     acepto: "Al solicitar tu demo, aceptas la",
     politica: "política de privacidad",
     aceptoFin: "y que Nildu use tus datos para contactarte.",
-    ejemploCorreo: "correo@nildu.com",
     aviso: {
       vacio: "Completa este campo.",
       correo: "Escribe un correo válido, por ejemplo correo@nildu.com.",
@@ -82,11 +81,10 @@ const textos = {
     error: "Oops! It couldn't be sent. So your request isn't lost,",
     captchaFallo: "The verification couldn't load. To send your request,",
     enviando: "Sending…",
-    demo: "Book a demo",
+    demo: "Request demo",
     acepto: "By requesting your demo, you accept the",
     politica: "privacy policy",
     aceptoFin: "and agree that Nildu may use your data to contact you.",
-    ejemploCorreo: "name@nildu.com",
     aviso: {
       vacio: "Please fill in this field.",
       correo: "Enter a valid email, for example name@nildu.com.",
@@ -188,10 +186,8 @@ const ContactForm = ({ plan }: { plan: PlanElegido | null }) => {
         pattern={c.name === "telefono" ? TELEFONO_PATRON : undefined}
         value={values[c.name]}
         onChange={alCambiar}
-        // Solo el correo lleva ejemplo: muestra el formato que se espera. ink/85 sobre blanco: 4.8:1 (antes ink/50, 2.3:1).
-        placeholder={c.name === "correo" ? t.ejemploCorreo : undefined}
         {...conAviso(c.name)}
-        className={`${campoClase} placeholder:text-ink/85`}
+        className={campoClase}
       />
       {aviso(c.name)}
     </div>

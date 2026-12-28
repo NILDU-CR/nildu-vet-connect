@@ -15,18 +15,22 @@ const textos = {
     titulo: "Un plan. Todo incluido.",
     titulo2: "Pagas por tu equipo, no por funciones.",
     alMesIva: "USD al mes, IVA incluido",
+    alAnoIva: "USD al año, IVA incluido",
     alMes: "al mes",
     alAno: "al año",
     iva: "IVA incluido",
     usuarios: (n: number) => `${n} ${n === 1 ? "usuario" : "usuarios"}`,
     incluidos: (n: number) => `${n} ${n === 1 ? "usuario incluido" : "usuarios incluidos"}`,
     adicionales: (n: number) => `${n} ${n === 1 ? "usuario adicional" : "usuarios adicionales"}`,
-    adicionalPrecio: `Cada usuario adicional, ${formatUsd(PLAN.extraUserMonthly)} al mes.`,
+    adicionalPrecio: (anual: boolean) =>
+      `Cada usuario adicional, ${formatUsd(anual ? PLAN.extraUserAnnual : PLAN.extraUserMonthly)} al ${anual ? "año" : "mes"}.`,
     incluye: "Incluye",
     periodo: "Periodo de pago",
     mensual: "Mensual",
     anual: "Anual",
-    anualGratis: "Anual · 2 meses gratis",
+    dosGratis: "2 meses gratis",
+    antes: "Pagando mes a mes:",
+    ahora: "Con el plan anual:",
     cuantos: "¿Cuántas personas usarán Nildu?",
     quitar: "Quitar un usuario",
     agregar: "Agregar un usuario",
@@ -37,12 +41,18 @@ const textos = {
     enPlan: "en el plan",
     tuPlan: "Tu plan",
     plan: (anual: boolean) => `Plan Nildu ${anual ? "anual" : "mensual"}`,
-    factura: "Factura electrónica (Costa Rica)",
-    incluida: "Incluida",
-    inventario: "Inventario y caja",
-    incluido: "Incluido",
+    // Los seis módulos del sitio (ModulesSection) y el soporte: todo va en el plan.
+    modulos: [
+      ["Agenda de citas", "Incluida"],
+      ["Expediente clínico veterinario", "Incluido"],
+      ["Factura electrónica (Costa Rica)", "Incluida"],
+      ["Inventario y caja", "Incluido"],
+      ["Tareas", "Incluido"],
+      ["Reportes", "Incluido"],
+      ["Soporte", "Incluido"],
+    ],
     equivale: "equivale a",
-    demo: "Agenda una demo",
+    demo: "Solicitar demo",
     preguntas: [
       { q: "¿La factura electrónica cuesta aparte?", a: "No, va incluida en el plan." },
       { q: "¿Qué cuenta como usuario?", a: "Cada persona de tu equipo con acceso a Nildu es un usuario." },
@@ -54,18 +64,22 @@ const textos = {
     titulo: "One plan. Everything included.",
     titulo2: "You pay for your team, not for features.",
     alMesIva: "USD per month, VAT included",
+    alAnoIva: "USD per year, VAT included",
     alMes: "per month",
     alAno: "per year",
     iva: "VAT included",
     usuarios: (n: number) => `${n} ${n === 1 ? "user" : "users"}`,
     incluidos: (n: number) => `${n} ${n === 1 ? "user" : "users"} included`,
     adicionales: (n: number) => `${n} additional ${n === 1 ? "user" : "users"}`,
-    adicionalPrecio: `Each additional user, ${formatUsd(PLAN.extraUserMonthly)} per month.`,
+    adicionalPrecio: (anual: boolean) =>
+      `Each additional user, ${formatUsd(anual ? PLAN.extraUserAnnual : PLAN.extraUserMonthly)} per ${anual ? "year" : "month"}.`,
     incluye: "Includes",
     periodo: "Billing period",
     mensual: "Monthly",
     anual: "Annual",
-    anualGratis: "Annual · 2 months free",
+    dosGratis: "2 months free",
+    antes: "Paying monthly:",
+    ahora: "With the annual plan:",
     cuantos: "How many people will use Nildu?",
     quitar: "Remove a user",
     agregar: "Add a user",
@@ -76,12 +90,17 @@ const textos = {
     enPlan: "in the plan",
     tuPlan: "Your plan",
     plan: (anual: boolean) => `Nildu plan, ${anual ? "annual" : "monthly"}`,
-    factura: "Electronic invoicing (Costa Rica)",
-    incluida: "Included",
-    inventario: "Inventory and till",
-    incluido: "Included",
+    modulos: [
+      ["Appointment schedule", "Included"],
+      ["Veterinary medical records", "Included"],
+      ["Electronic invoicing (Costa Rica)", "Included"],
+      ["Inventory and till", "Included"],
+      ["Tasks", "Included"],
+      ["Reports", "Included"],
+      ["Support", "Included"],
+    ],
     equivale: "equals",
-    demo: "Book a demo",
+    demo: "Request demo",
     preguntas: [
       { q: "Does electronic invoicing cost extra?", a: "No, it's included in the plan." },
       { q: "What counts as a user?", a: "Each person on your team with access to Nildu is one user." },
@@ -98,7 +117,7 @@ const contadorBoton = "h-9 w-9 rounded-md border border-white/30 aria-disabled:c
 // el periodo, el contador o el botón de la tarjeta: los valores iniciales, sin tocar, no son una elección.
 const PricingSection = ({ onElegir }: { onElegir: (plan: PlanElegido) => void }) => {
   const [period, setPeriod] = useState<Period>("anual");
-  const [users, setUsers] = useState(3);
+  const [users, setUsers] = useState(1);
   const elegir = (p: Period, u: number) => {
     setPeriod(p);
     setUsers(u);
@@ -109,6 +128,8 @@ const PricingSection = ({ onElegir }: { onElegir: (plan: PlanElegido) => void })
   const q = quote(users, period);
   const anual = period === "anual";
   const volumen = isVolume(users);
+  // Lo que cuestan 12 meses pagando mes a mes: va tachado junto al precio anual, para que se vea el ahorro.
+  const doceMeses = quote(users, "mensual").total * 12;
 
   return (
     <section id="precios" className="bg-navy py-20 text-white">
@@ -121,12 +142,19 @@ const PricingSection = ({ onElegir }: { onElegir: (plan: PlanElegido) => void })
               <br />
               <Puntos texto={t.titulo2} />
             </h2>
-            <p className="mt-6 flex items-baseline gap-x-3">
-              <span className="text-6xl font-semibold tracking-tight">{formatUsd(PLAN.monthly)}</span>
-              <span className="text-sm text-white/70">{t.alMesIva}</span>
+            <p className="mt-6 flex flex-wrap items-baseline gap-x-3">
+              {anual && (
+                <>
+                  <span className="sr-only">{t.antes}</span>
+                  <s className="text-3xl text-white/60">{formatUsd(PLAN.monthly * 12)}</s>
+                  <span className="sr-only">{t.ahora}</span>
+                </>
+              )}
+              <span className="text-6xl font-semibold tracking-tight">{formatUsd(q.base)}</span>
+              <span className="text-sm text-white/70">{anual ? t.alAnoIva : t.alMesIva}</span>
             </p>
             <p className="mt-4">
-              {t.incluye} {t.usuarios(PLAN.includedUsers)}. {t.adicionalPrecio}
+              {t.incluye} {t.usuarios(PLAN.includedUsers)}. {t.adicionalPrecio(anual)}
             </p>
             <div role="group" aria-label={t.periodo} className="mt-8 inline-flex rounded-full border border-white/25 p-1 text-sm">
               <button
@@ -143,7 +171,7 @@ const PricingSection = ({ onElegir }: { onElegir: (plan: PlanElegido) => void })
                 onClick={() => elegir("anual", users)}
                 className={`${periodoBase} ${anual ? "bg-white font-medium text-navy" : "text-white/75"}`}
               >
-                {t.anualGratis}
+                {t.anual} · <span className={`font-semibold ${anual ? "text-brand" : "text-cta"}`}>{t.dosGratis}</span>
               </button>
             </div>
             <p id="cuantos-usuarios" className="mt-8 text-sm text-white/75">
@@ -204,14 +232,12 @@ const PricingSection = ({ onElegir }: { onElegir: (plan: PlanElegido) => void })
                   )}
                 </>
               )}
-              <p className="flex justify-between py-1.5 text-sm">
-                <span>{t.factura}</span>
-                <span className="text-ink">{t.incluida}</span>
-              </p>
-              <p className="flex justify-between py-1.5 text-sm">
-                <span>{t.inventario}</span>
-                <span className="text-ink">{t.incluido}</span>
-              </p>
+              {t.modulos.map(([nombre, estado]) => (
+                <p key={nombre} className="flex justify-between gap-4 py-1.5 text-sm">
+                  <span>{nombre}</span>
+                  <span className="text-ink">{estado}</span>
+                </p>
+              ))}
             </div>
             <div aria-live="polite" className="mt-3 border-t border-line pt-4">
               {volumen ? (
@@ -224,7 +250,16 @@ const PricingSection = ({ onElegir }: { onElegir: (plan: PlanElegido) => void })
                   <div className="flex items-center justify-between">
                     <span className="text-sm font-semibold">Total</span>
                     <span className="text-right">
-                      <span className="block text-2xl font-semibold">{formatUsd(q.total)}</span>
+                      <span className="block text-2xl font-semibold">
+                        {anual && (
+                          <>
+                            <span className="sr-only">{t.antes}</span>
+                            <s className="mr-2 text-base font-normal text-ink">{formatUsd(doceMeses)}</s>
+                            <span className="sr-only">{t.ahora}</span>
+                          </>
+                        )}
+                        {formatUsd(q.total)}
+                      </span>
                       <span className="block text-xs text-ink">
                         {anual ? t.alAno : t.alMes}, {t.iva}
                       </span>

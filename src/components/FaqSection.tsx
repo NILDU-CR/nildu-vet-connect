@@ -15,6 +15,10 @@ const textos = {
         r: "Sí, puedes usar Nildu desde cualquier país. La factura electrónica ante Hacienda es solo para Costa Rica: en otros países puedes facturar desde Nildu, pero los comprobantes no tienen validez fiscal.",
       },
       { p: "¿Está disponible en otros idiomas?", r: "Sí. Por el momento, en español e inglés." },
+      {
+        p: "¿Puedo traer mis datos actuales?",
+        r: "Sí. Puedes solicitar la base de datos a tu sistema actual y nuestro equipo te ayudará a importarla en Nildu.",
+      },
       { p: "¿Cómo empiezo?", r: "Solicitas la demo y el equipo de Nildu configura tu veterinaria." },
     ],
   },
@@ -31,6 +35,10 @@ const textos = {
         r: "Yes, you can use Nildu from any country. Electronic invoicing with Hacienda is only for Costa Rica: in other countries you can invoice from Nildu, but the documents have no tax validity.",
       },
       { p: "Is it available in other languages?", r: "Yes. For now, in Spanish and English." },
+      {
+        p: "Can I bring my existing data?",
+        r: "Yes. You can request the database from your current system, and our team will help you import it into Nildu.",
+      },
       { p: "How do I get started?", r: "Request a demo and the Nildu team sets up your clinic." },
     ],
   },

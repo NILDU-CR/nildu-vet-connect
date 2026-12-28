@@ -26,13 +26,13 @@ const srcSet = (lang: HeroLang) => HERO_WIDTHS.map((w) => `${imagenes[lang][w]} 
 const textos = {
   es: {
     bajada: HERO_BAJADA.es,
-    demo: "Agenda una demo",
+    demo: "Solicitar demo",
     precios: "Ver precios →",
     alt: "Nildu con la agenda de octubre, el panel de control, la ficha de Canelo, su curva de peso y sus archivos",
   },
   en: {
     bajada: HERO_BAJADA.en,
-    demo: "Book a demo",
+    demo: "Request demo",
     precios: "See pricing →",
     alt: "Nildu with the October schedule, the dashboard, Canelo's record, his weight curve and his files",
   },
