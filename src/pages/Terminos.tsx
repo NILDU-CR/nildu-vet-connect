@@ -377,14 +377,14 @@ const seccionesEn: Seccion[] = [
 const documento: Record<Lang, Documento> = {
   es: {
     titulo: "Términos y condiciones del servicio",
-    actualizado: "19 de diciembre de 2026",
+    actualizado: "2 de enero de 2027",
     intro: [
       "Estos términos regulan el uso de Nildu, el software para veterinarias. Al crear una cuenta o usar Nildu, el suscriptor y sus usuarios aceptan estos términos y sus actualizaciones futuras, que Nildu publicará en esta página.",    ],
     secciones: seccionesEs,
   },
   en: {
     titulo: "Terms and Conditions of Service",
-    actualizado: "December 19, 2026",
+    actualizado: "January 2, 2027",
     intro: [
       "These terms govern the use of Nildu, the software for veterinary clinics. By creating an account or using Nildu, the subscriber and their users accept these terms and their future updates, which Nildu will publish on this page.",    ],
     secciones: seccionesEn,
